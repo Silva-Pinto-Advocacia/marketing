@@ -132,6 +132,15 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
   caixa dourada) são sorteadas a cada vídeo; o build imprime o que saiu. Se o Casil pedir uma variante
   ("abre com o brasão", "legenda com caixa"), fixar em `estilo` no `config.json` (ver `pipeline.md`). A
   faixa de decisão não é sorteada: entra sempre que o vídeo anuncia uma decisão.
+- **O visual sai do assunto quando ele não escolhe** (29/11/2026, o Casil: "Faça como sugeriu. Tanto aqui quanto
+  no Redes"). Sem pedido de estilo, escolha assim e diga na entrega qual foi e por quê:
+  - **notícia quente** (resultado, convocação, nomeação, prazo, decisão ou liminar que saiu, gabarito, edital novo):
+    **dinâmico**;
+  - **concurso ou carreira específicos, sem notícia** (o órgão é o assunto e imagem da carreira ajuda): **misto**
+    (`references/misto.md`); com o formato deitado, formal, porque o misto sai em pé;
+  - **explicação ou orientação** (tese, direito do candidato, como funciona a ação): **formal**.
+  O pedido dele vence a regra ("faz no formal", "quero o misto"). No Redes é a opção "Pelo assunto" do Visual do
+  vídeo (padrão), com a mesma regra no motor (`visual_pelo_assunto` em motor-conteudo).
 - **Dois visuais: formal (padrão) e dinâmico** (`estilo.visual`, estilo.md §11): o dinâmico tem texto
   por trás da pessoa na abertura, legenda que pula com marca-texto, adesivos, palavras que caem, clarões e efeitos
   sonoros, com a câmera do formal (24/11/2026: os cortes por frase e os zooms foram rejeitados, "interrompendo muito
