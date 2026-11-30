@@ -94,9 +94,9 @@ for c in chunks:
         merged[-1]["words"] += c["words"]; merged[-1]["e"] = c["e"]
     else: merged.append(c)
 chunks = merged
-# gratuidade nunca escrita na tela (Provimento 205/2021): "gratuita", "de graça", "sem custo" saem da legenda;
-# o audio fica como foi falado. "legenda_gratuidade": true desliga o filtro
-if not cfg.get("legenda_gratuidade"):
+# a legenda escreve o que ele falou (30/11/2026, o dono: "Mantenha minhas falas independentemente da OAB").
+# "legenda_gratuidade": false liga o filtro antigo: "gratuita", "de graça", "sem custo" saem da legenda
+if cfg.get("legenda_gratuidade") is False:
     nrm = lambda x: x.lower().strip(".,!?;:")
     for c in chunks:
         ws, fora = c["words"], set()

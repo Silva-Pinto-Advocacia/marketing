@@ -85,7 +85,7 @@ transcrição retimada, ou `{"src": 5.65}` para um instante do vídeo original.
 | `dinamico_cortes` | dinâmico: `true` volta ao plano por frase com chicote, tremor e soco de zoom. Desligado por padrão desde 24/11/2026 (o Casil: "os cortes e os zooms ficaram estranhos, interrompendo muito a minha fala"); o dinâmico usa a câmera do formal |
 | `dinamico_var` | dinâmico: fixa variações que o build sorteia por vídeo: `marca` (caixa, sublinhado, cor), `atras` (sobe, zoom, letra), `tema` (branco, grafite, dourado), `numero` (circulo, sublinhado, raios), `queda` (queda, sobe, giro) |
 | `palavras_chave` | dinâmico: as palavras com marca-texto na legenda (padrão: números e palavras dos textos grandes, das cenas e do título) |
-| `legenda_gratuidade` | `true` deixa a legenda escrever gratuidade. Padrão: "gratuito(a)", "de graça" e "sem custo" saem da legenda (Provimento 205/2021); o áudio continua como foi falado |
+| `legenda_gratuidade` | `false` tira da legenda "gratuito(a)", "de graça" e "sem custo". Padrão: a legenda escreve o que ele falou (30/11/2026, o dono: "Mantenha minhas falas independentemente da OAB") |
 | (legenda) | também automática: se o queixo desce abaixo de ~1220 px, a legenda desce junto (até 1200 px, logo acima dos infográficos, que começam em 1440) |
 | `max_vazio` | segundos que a metade inferior (deitado, o painel da direita) pode ficar vazia antes de o build avisar (padrão 2) |
 | `brand` | `mono`, `name`, `sub`, `whatsapp`, `outroLine` |

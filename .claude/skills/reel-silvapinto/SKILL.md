@@ -92,6 +92,11 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
 - **Ponte judicial quando houver fundamento**: limite da via administrativa → a ilegalidade não some → o
   Judiciário pode controlar a legalidade → análise individual. Só com as frases aprovadas de `atencao.md`
   §5; nunca "só a Justiça resolve" nem promessa de resultado.
+- **As falas dele ficam como ele gravou** (30/11/2026, o dono: "Mantenha minhas falas independentemente da
+  OAB"). Não corte do áudio nem apague da legenda frase dele por causa do Provimento 205 (gratuidade, resultado
+  do escritório). Corte para caber nos 60 s continua valendo, pelas regras de cima; se faltar espaço no fim, o
+  cartão final entra por cima da última frase, com o áudio inteiro. O cuidado com a OAB vale para o que nós
+  escrevemos: textos grandes, infográficos, legenda do post e anúncio.
 - **Aviso de data não é pauta.** Se o vídeo só anuncia um prazo ou resultado ("amanhã sai…"), sugerir
   reescrever o gancho para o que o candidato perde ou pode recuperar (exemplos em `roteiro.md`); os
   posts assim tiveram zero interações.
