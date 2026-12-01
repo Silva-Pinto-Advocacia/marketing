@@ -85,6 +85,33 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
   reels nos 60s"). O `build_timeline.py` aperta as pausas sozinho; se ainda passar, para com o código 3 e
   diz quanto tirar. Aí, liste em `remover` (config.json) a frase de explicação que sai, nunca o gancho, a
   ponte judicial nem a chamada, e avise o Casil do que foi cortado.
+- **As cinco conferências de toda edição** (30/11/2026, o dono achou a 1ª edição do reel ConcursosRJ "muito ruim" e
+  pediu: "isso tem que entrar no nosso prompt também, para que você passe a fazer essas correções"). Valem aqui e no
+  Redes (o motor roda a mesma cópia da skill):
+  1. **Nunca cortar no meio de uma frase.** `remover` só leva FRASES INTEIRAS, e a frase de abertura (o gancho) nunca
+     sai, nem em parte ("Cortou a minha primeira frase no meio": tinha saído "fica nesse vídeo porque eu tenho um
+     recado importantíssimo pra você"). O `build_timeline.py` garante: trecho que pega meia frase cresce até a frase
+     inteira, e o que pega a primeira frase é ignorado (`regras.expandir_remover`, imprime o que mudou). Se não couber
+     nos 60 s, sai outra frase de explicação inteira, ou o cartão final entra por cima da última frase.
+  2. **Cada logo ou brasão de órgão só quando ele fala daquele órgão.** Conferir na prévia e no MP4 final cada
+     `insert` e cada infográfico contra a palavra dita no instante ("Se referiu ao concurso da PMERJ usando o logotipo
+     da Polícia Civil": o `comp_reel.html` punha em todo insert a imagem do primeiro; corrigido). O build imprime a
+     fala de cada insert e avisa brasão que não bate com a fala (`regras.conferir_inserts`, pelo nome
+     `badge_<sigla>.png`).
+  3. **Regravações saem: só a tentativa boa fica.** Quando ele erra, fica quieto e recomeça a frase, o Whisper com
+     `vad_filter` esconde a 1ª tentativa e o silêncio dentro de uma palavra esticada (no ConcursosRJ, "2014" com 6,7 s).
+     O `transcribe.py` e o build avisam palavra com mais de 1 s e buraco de mais de 1,5 s dentro de frase, e o
+     `transcribe.py` retranscreve esse trecho SEM `vad_filter`. Achou a frase duas vezes: corrija `words.json` e
+     `sents.json` com os tempos da tentativa boa e ponha a tentativa errada com o silêncio em `regravacoes`.
+  4. **Nada de olhar para o lado.** Depois de cada frase ele baixa os olhos para o roteiro; esses quadros saem e o
+     plano termina logo no fim da palavra ("um frame comigo olhando para o lado [...] tem que ser removido esse
+     finalzinho"). Rode o `olhar.py` (mede o olhar quadro a quadro) antes do build, que corta das pausas os trechos
+     com o olhar fora do normal, sem nunca cortar fala (`regras.aparar_olhar`). Depois confira cada emenda na folha do
+     `emendas.py` (quadro com o olhar fora sai com moldura vermelha).
+  5. **A abertura (0 a 3 s) é conferida quadro a quadro**: nenhuma forma solta, letra cortada ou texto saindo da
+     tela. `render_reel.js timeline.json abertura` grava os 72 quadros e acusa texto fora da tela e bloco pintado (o
+     "bloco amarelo" no "P" de "PRESTOU", variação `letra`, foi corrigido no `comp_reel.html`: o degradê do bloco da
+     palavra pintava as letras empilhadas na borda esquerda). Olhe os quadros antes do render completo.
 - **Gancho nos 3 primeiros segundos: a dor do candidato com o fato e a lacuna** ("Foi considerado inapto
   no psicotécnico? Antes de aceitar esse resultado, confira 3 pontos."). O candidato vem antes da
   instituição (`atencao.md`, §0 a §2). Se a fala não abre assim, o primeiro texto grande dourado faz esse
@@ -207,7 +234,9 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
    primeira vez que ele cita o órgão. Se não achar, pedir o arquivo antes de renderizar.
 2. **Transcrever e extrair quadros** com `scripts/transcribe.py` e `scripts/extract_frames.py`.
    Olhar uma folha de contatos dos quadros: onde está o rosto, o que aparece embaixo (é onde ficam
-   os infográficos), se há gestos.
+   os infográficos), se há gestos. Ler as suspeitas de regravação que o `transcribe.py` imprime e tirar a
+   tentativa errada (`regravacoes`). Rodar o `olhar.py` (o olhar quadro a quadro, para o build cortar o olhar
+   para o lado das pausas).
 3. **Roteirizar a edição** lendo a transcrição: escolher 3 ou 4 frases para texto grande (gancho da
    abertura em duas partes e os maiores momentos), um infográfico por trecho de argumento (números
    viram `counter` ou `sum`, passos viram `list`, prazos viram `timeline`, frases de efeito viram
@@ -217,9 +246,12 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
    carro, celular perto), ficar em 1.0/1.1/1.2 para não cair no "só a cabeça" que ele rejeitou.
 4. **Montar e conferir prévias** com `build_timeline.py` e `render_reel.js ... preview`. Verificar:
    acentos inteiros nos textos dourados, halo da legenda colado no texto, infográfico sem cobrir o
-   rosto, brasão pequeno, nada opaco.
+   rosto, brasão pequeno, nada opaco. E as cinco conferências: frase de abertura inteira, cada insert e
+   cada infográfico contra a palavra dita (prévia no meio de cada insert), nenhuma regravação, a folha do
+   `emendas.py` sem olhar para o lado e a abertura quadro a quadro (`render_reel.js ... abertura`).
 5. **Render completo em segundo plano**, depois `assemble.py`. Extrair folha de contatos do MP4 e
-   conferir de novo antes de entregar.
+   conferir de novo antes de entregar: os quadros de 0 a 3 s um a um, o quadro de cada insert e de cada
+   emenda.
 6. **Entregar** o `reel_web.mp4` pela biblioteca (regra acima) e mandar o link. Pelo chat, só a
    prévia que caiba em 30 MB. Dizer o que ficou como paliativo e o que a filmagem resolveria.
 7. **Enviar ao Redes** (27/11/2026, o dono: "o editor de vídeo já enviar o vídeo pronto para o Redes, sem

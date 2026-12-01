@@ -8,6 +8,7 @@ Chromium (Playwright) para renderizar a composição HTML quadro a quadro. Um v�
 ```bash
 pip install -q imageio-ffmpeg faster-whisper pillow "opencv-python-headless==4.10.0.84"
 pip install -q rembg onnxruntime                     # só para o visual dinâmico (texto por trás da pessoa)
+pip install -q mediapipe; apt-get install -y -q libegl1 libgles2   # olhar.py: o olhar para o lado sai das pausas (sem ele, conferir as emendas no olho)
 npm i -q playwright@1.56.1 --no-audit --no-fund      # o Chromium já está em /opt/pw-browsers
 ```
 
@@ -46,7 +47,10 @@ SK=<caminho da skill>/scripts
 python3 $SK/transcribe.py projeto            # words.json + sents.json (modelo medium, ~1 min por min de áudio)
 python3 $SK/extract_frames.py projeto        # 24 fps, 1080x1920 (1920x1080 deitado), limpeza e reenquadramento conforme config
 python3 $SK/recortar.py projeto              # só no visual dinâmico: recorta a pessoa nos 3 s da abertura (~1 min; pip install rembg onnxruntime)
+python3 $SK/olhar.py projeto                 # olhar.json: o olhar quadro a quadro (~1 min; pip install mediapipe; apt-get install libegl1 libgles2)
 python3 $SK/build_timeline.py projeto        # timeline.json (EDL, legendas, planos, cenas, hits)
+python3 $SK/emendas.py projeto               # emendas.jpg: os quadros de cada lado de cada corte, olhar para o lado em vermelho
+node $SK/render_reel.js projeto/timeline.json abertura                     # os 72 quadros de 0 a 3 s em projeto/preview/abertura, com aviso de texto fora da tela
 node $SK/render_reel.js projeto/timeline.json preview "1.5,14,30,66,84"   # PNGs em projeto/preview
 node $SK/render_reel.js projeto/timeline.json frames                       # todos os quadros (~8 min)
 node $SK/render_reel.js projeto/timeline.json frames "27,31"               # só um intervalo, para retoques
@@ -57,7 +61,9 @@ Atenção: o `after` das âncoras é em segundos da linha do tempo de SAÍDA (de
 não do vídeo original. Se `build_timeline.py` reclamar de âncora não encontrada, baixar o `after`.
 
 Sempre olhar as prévias antes do render completo: montar uma folha de contatos com PIL e conferir
-enquadramento, legibilidade e posição dos infográficos. Depois do render, extrair uma folha de contatos
+enquadramento, legibilidade e posição dos infográficos. E as conferências de 30/11/2026 (SKILL.md, "As cinco
+conferências"): a prévia no meio de cada insert (o brasão é o do órgão que ele está falando?), a folha do
+`emendas.py` (nenhum quadro com o olhar para o lado) e os quadros de `preview/abertura` um a um. Depois do render, extrair uma folha de contatos
 do MP4 (`-vf "fps=1/4.5,scale=216:384,tile=11x2"`) e conferir de novo. O render completo deve rodar em
 segundo plano (`run_in_background`), porque passa dos 10 minutos de limite.
 
@@ -72,7 +78,9 @@ transcrição retimada, ou `{"src": 5.65}` para um instante do vídeo original.
 | `video` | arquivo fonte |
 | `formato` | `"em_pe"` (padrão, 1080x1920, Reels e Stories) ou `"deitado"` (1920x1080). Deitado, a fonte já deve vir em 16:9 (o motor recorta o centro); `bottom_blur` em `{"y": 700, "h": 380}`. O que este guia chama de metade inferior vira o painel da direita |
 | `crop`, `delogo`, `blur_patches`, `bottom_blur`, `sharpen`, `frame_replace` | limpeza e reenquadramento; ver abaixo |
-| `remover` | trechos da fala que saem do reel para caber nos 60 s: `[[ini, fim], ...]` em segundos do vídeo original. As palavras dentro deles somem e o corte de pausa fecha o buraco; cenas que ficarem com menos de 0,4 s saem. Use frases inteiras de explicação, nunca o gancho, a ponte judicial ou a chamada |
+| `remover` | trechos da fala que saem do reel para caber nos 60 s: `[[ini, fim], ...]` em segundos do vídeo original. As palavras dentro deles somem e o corte de pausa fecha o buraco; cenas que ficarem com menos de 0,4 s saem. Use frases inteiras de explicação, nunca o gancho, a ponte judicial ou a chamada. **Só frases inteiras** (30/11/2026): o build aumenta o trecho que pega meia frase até a frase inteira (pela pontuação da transcrição) e ignora o que pega a primeira frase |
+| `regravacoes` | a tentativa errada de uma frase que ele regravou, com o silêncio até recomeçar: `[[ini, fim], ...]` em segundos do original. Sai sem a regra da frase inteira; só a tentativa boa fica. Ache-a pelas suspeitas que o `transcribe.py` e o build imprimem (palavra com mais de 1 s, buraco de mais de 1,5 s dentro de frase) e pela retranscrição sem `vad_filter`; corrija `words.json`/`sents.json` com os tempos da tentativa boa |
+| `aparar_olhar`, `olhar_limiar` | com o `olhar.json` do `olhar.py`, o build tira das pausas os quadros em que ele olha para o lado (padrão `true`; `olhar_limiar` 0,3 = quanto o olhar horizontal pode se afastar da mediana dele). A fala nunca é cortada; o fim de palavra esticado pelo Whisper sobre o olhar para o lado só sai se o áudio ali for silêncio |
 | `limite_s` | duração máxima do reel com o cartão final, padrão 60 (decisão de 05/10/2026). Passou: o build aperta as pausas em dois níveis e, se não couber, sai com o código 3 dizendo quantos segundos tirar. Não mude sem o Casil pedir |
 | `brand.lockup` | a logo oficial (padrão `assets/brand/logo_lockup.png`), usada no canto e no cartão final |
 | `titulo` | título fixo no alto, do início ao encerramento: `{"texto": "IASES: candidato <b>volta ao concurso</b>", "chamada": "Explico na legenda ↓", "de": 0.6}` (ou só a string). `<b>` pinta de dourado; `chamada` é a etiqueta dourada embaixo (opcional); `de` é a âncora de entrada (padrão: fim dos textos de abertura). Some sozinho enquanto há texto grande na tela e no encerramento. Até ~40 caracteres em 2 linhas. Use seta "↓" e não emoji: o Chromium do render não tem fonte de emoji. **Posição automática**: o build acha o rosto (OpenCV, com o zoom máximo dos planos); se em 300 px o título cobriria a cabeça, ele sobe para a barra do alto, entre a logo do escritório e a do órgão, compacto, e a `chamada` sai se ainda não couber. `topo` (px) e `alinhar` (`esquerda` ou `barra`) fixam à mão |

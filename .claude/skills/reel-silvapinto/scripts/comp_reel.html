@@ -204,7 +204,11 @@
   #atras div{position:absolute;left:0;right:0;top:0;white-space:nowrap}  /* nunca quebra: na variação "letra" o navegador quebrava entre as letras ("QUESTÕE" + "S", 06/10/2026) */
   /* variação "letra": cada letra vira um span, e o dourado (background-clip:text) do bloco não pinta dentro de
      inline-block — as letras ficavam transparentes e o texto por trás nunca aparecia (03/10/2026) */
-  #atras div span{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.24em;margin-top:-.24em}  /* a caixa da letra cobre o acento (o É saía sem o acento) */
+  /* (30/11/2026) o pai NÃO pinta na variação letra: o degradê dele, recortado pelo texto de letras em inline-block com
+     transform e opacidade, saía como um BLOCO DOURADO retangular na borda esquerda do "P" de "PRESTOU" (print do dono).
+     Cada letra pinta o próprio degradê */
+  #atras div.letra{background:none!important;-webkit-background-clip:border-box;background-clip:border-box}
+  #atras div span{background:linear-gradient(180deg,#FFF6DE 0%,#F4D692 50%,#E2B862 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.24em;margin-top:-.24em}  /* a caixa da letra cobre o acento (o É saía sem o acento) */
   #atras div{font-family:"Bebas Neue",Impact,sans-serif;font-size:350px;line-height:.82;letter-spacing:.01em;padding-top:.12em;
     background:linear-gradient(180deg,#FFF6DE 0%,#F4D692 50%,#E2B862 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))}
   .cap.pop{font-family:Manrope,sans-serif;font-weight:800;font-size:94px;text-transform:uppercase;letter-spacing:-.02em;line-height:1.08;
@@ -439,7 +443,7 @@ if(LAB){ TL.transicao=null;
   if(V.numero==='sublinhado') document.querySelectorAll('.ring path').forEach(p=>p.setAttribute('d','M15,300 C160,282 330,312 470,292 C540,283 590,292 612,300'));
   if(V.numero==='raios') document.querySelectorAll('.ring').forEach(r=>r.style.display='none');
   if(V.numero!=='raios') document.querySelectorAll('.rays').forEach(r=>r.style.transform='scale(0)');
-  if(V.atras==='letra') ['at1','at2'].forEach(id=>{ const e=document.getElementById(id); e.innerHTML=[...e.textContent].map(ch=>`<span style="display:inline-block">${ch}</span>`).join(''); });
+  if(V.atras==='letra') ['at1','at2'].forEach(id=>{ const e=document.getElementById(id); e.classList.add('letra'); e.innerHTML=[...e.textContent].map(ch=>`<span style="display:inline-block">${ch}</span>`).join(''); });
 } else { ['atras','cutwin','selo','leak'].forEach(id=>document.getElementById(id).style.display='none'); }
 const ring=document.querySelector('.ring path'); const RL=ring?ring.getTotalLength():0; if(ring){ ring.style.strokeDasharray=RL; ring.style.strokeDashoffset=RL; }
 const hash=n=>{ const x=Math.sin(n*127.1)*43758.5453; return x-Math.floor(x); };
@@ -540,7 +544,10 @@ window.seek=async function(t){
     if(AB&&t<TL.outroAt) lo=Math.max(lo,parseFloat(document.getElementById('bhalo').style.opacity)||0); document.getElementById('lado').style.opacity=t>=TL.outroAt?0:lo; }
   // inserts (B-roll style): video blurred + darkened, shield scales slowly, flash on entry
   const ins=document.getElementById('insert'); let insOn=false;
-  for(const x of TL.inserts){ if(t>=x.t&&t<x.t+x.dur){ insOn=true; const q=prog(t,x.t,x.dur); const qi=prog(t,x.t,0.18), qo=(x.t+x.dur-t)<0.18?(x.t+x.dur-t)/0.18:1; ins.style.opacity=qi*qo; ins.querySelector('img').style.transform=`scale(${1.0+0.08*q})`; blur=Math.max(blur,18*Math.min(qi,qo)+4); } }
+  // cada insert com a SUA imagem: antes o src era posto uma vez, com a do primeiro insert, e o brasao da Policia Civil
+  // entrou na fala da PMERJ (reel ConcursosRJ, 30/11/2026)
+  for(const x of TL.inserts){ if(t>=x.t&&t<x.t+x.dur){ insOn=true; const q=prog(t,x.t,x.dur); const iim=ins.querySelector('img');
+      if(iim.getAttribute('src')!==x.img){ iim.src=x.img; await iim.decode().catch(()=>{}); } const qi=prog(t,x.t,0.18), qo=(x.t+x.dur-t)<0.18?(x.t+x.dur-t)/0.18:1; ins.style.opacity=qi*qo; ins.querySelector('img').style.transform=`scale(${1.0+0.08*q})`; blur=Math.max(blur,18*Math.min(qi,qo)+4); } }
   if(!insOn) ins.style.opacity=0;
   vid.style.filter=`contrast(1.07) saturate(1.1) brightness(${insOn?0.55:1.03})${blur>0.2?` blur(${blur.toFixed(1)}px)`:''}`;
   { let f2=0; for(const x of TL.inserts){ const d=Math.abs(t-x.t); if(d<0.14) f2=Math.max(f2,(1-d/0.14)*0.35); } const fl=document.getElementById('flash'); fl.style.opacity=Math.max(parseFloat(fl.style.opacity||0),f2); }
@@ -554,12 +561,15 @@ window.seek=async function(t){
     // o texto gigante cabe na largura: a fonte encolhe na primeira vez (as fontes ja carregaram)
     // com a linha sem quebra a medida é a palavra inteira (antes, quebrada, a primeira linha cabia e nada encolhia)
     if(!at.dataset.fit){ at.dataset.fit=1; ['at1','at2'].forEach(id=>{ const e=document.getElementById(id); let fs=350; e.style.fontSize=fs+'px'; const larg=()=>{ const r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; }; for(let i=0;i<8&&larg()>1000&&fs>90;i++){ fs=Math.max(90,Math.floor(fs*1000/larg())-2); e.style.fontSize=fs+'px'; } }); }
-    const janelas=AT.length>1?[[0.05,1.3],[1.35,LAB.cutUntil-0.3]]:[[0.05,(LAB.cutUntil||0)-0.3]];
+    // a segunda palavra so entra depois que a primeira sumiu (0,28 s): antes elas se cruzavam por 3 quadros ("CONESTOU")
+    const _m=0.45*(LAB.cutUntil||0); const janelas=AT.length>1?[[0.05,_m],[_m+0.3,LAB.cutUntil-0.3]]:[[0.05,(LAB.cutUntil||0)-0.3]];
     const VA=(LAB.var||{}).atras||'sobe';
     janelas.forEach(([a,b],j)=>{ const q=prog(t,a,0.42), x=prog(t,b,0.28), e=document.getElementById(j?'at2':'at1'); e.style.opacity=(t<a?0:Math.min(1,q*2))*(1-x);
-      if(VA==='zoom'){ e.style.transform=`scale(${(2.6-1.6*eo(q))*(1+0.4*eio(x))})`; e.style.filter=`blur(${(1-eo(q))*14}px)`; }
-      else if(VA==='letra'){ e.style.transform=`scale(${1+0.4*eio(x)})`; e.querySelectorAll('span').forEach((sp,k)=>{ const ql=prog(t,a+k*0.05,0.25); sp.style.opacity=ql; sp.style.transform=`translateY(${(1-eb(ql))*120}px) rotate(${(1-eo(ql))*(k%2?14:-14)}deg)`; }); }
-      else e.style.transform=`translateY(${(1-eb(q))*300}px) scale(${1+0.4*eio(x)})`; });
+      // (30/11/2026) nada sai da tela na abertura: o zoom entra de pequeno (era de 2,6x, com letras cortadas nas
+      // bordas) e a saida encolhe (crescia 40% e a palavra larga passava das bordas enquanto sumia)
+      if(VA==='zoom'){ e.style.transform=`scale(${(0.55+0.45*eo(q))*(1-0.15*eio(x))})`; e.style.filter=`blur(${(1-eo(q))*14}px)`; }
+      else if(VA==='letra'){ e.style.transform=`scale(${1-0.15*eio(x)})`; e.querySelectorAll('span').forEach((sp,k)=>{ const ql=prog(t,a+k*0.05,0.25); sp.style.opacity=ql; sp.style.transform=`translateY(${(1-eb(ql))*120}px) rotate(${(1-eo(ql))*(k%2?14:-14)}deg)`; }); }
+      else e.style.transform=`translateY(${(1-eb(q))*300}px) scale(${1-0.15*eio(x)})`; });
     at.style.display=(AT.length&&t<LAB.cutUntil)?'block':'none';
     if(LAB.selo){ const sl=document.getElementById('selo'), ls=t-LAB.selo.t, qs=prog(ls,0,0.42), qx=prog(t,LAB.selo.fim,0.22);
       sl.style.opacity=(ls<0||qx>=1)?0:1; sl.style.transform=`translate(-50%,0) rotate(${(1-eo(qs))*-14}deg) scale(${Math.max(0,eb(qs))*(1-eio(qx))})`;
@@ -660,6 +670,16 @@ window.seek=async function(t){
     const set=(id,q,dy)=>{const e=document.getElementById(id); e.style.opacity=q; e.style.transform=`translateY(${(1-eo(q))*dy}px)`;};
     set('ologo',prog(lt,0.1,0.6),40); set('oh',prog(lt,0.2,0.7),60); set('opill',prog(lt,0.8,0.5),30); set('obrand',prog(lt,1.1,0.5),20); set('odisc',prog(lt,0.7,0.6),0); } else ou.style.opacity=0;
 };
+// conferencia da abertura (30/11/2026): no quadro atual, o texto gigante por tras da pessoa nao pode sair da tela
+// nem deixar forma solta. render_reel.js chama isto no modo "abertura" (0 a 3 s, quadro a quadro) e nas previas
+window.conferirAbertura=function(){ const W=TL.W||1080, prob=[]; const at=document.getElementById('atras');
+  if(!at||at.style.display==='none'||getComputedStyle(at).display==='none') return prob;
+  ['at1','at2'].forEach(id=>{ const e=document.getElementById(id); if(!e||!e.textContent.trim()) return; const op=parseFloat(getComputedStyle(e).opacity)||0; if(op<0.05) return;
+    const pecas=e.querySelectorAll('span').length?[...e.querySelectorAll('span')]:[e];
+    pecas.forEach(p=>{ if(p!==e&&(parseFloat(p.style.opacity||'1')<0.05)) return; const r=document.createRange(); r.selectNodeContents(p); const b=r.getBoundingClientRect();
+      if(b.width>0&&(b.left<-1||b.right>W+1)) prob.push(`"${p.textContent}" sai da tela (${Math.round(b.left)} a ${Math.round(b.right)} px)`); });
+    if(e.classList.contains('letra')&&getComputedStyle(e).backgroundImage!=='none') prob.push(`${id}: o bloco da palavra pinta o degrade (forma solta)`); });
+  return prob; };
 </script>
 </body>
 </html>
