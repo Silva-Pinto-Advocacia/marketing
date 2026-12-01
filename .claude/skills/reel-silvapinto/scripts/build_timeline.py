@@ -15,6 +15,9 @@ retimed transcript, so overlays land exactly on the spoken word even after silen
 """
 import json, os, re, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import regras
+
 FPS = 24
 proj = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 cfg = json.load(open(os.path.join(proj, "config.json")))
@@ -24,15 +27,29 @@ DEITADO = cfg.get("formato") == "deitado"
 VW, VH = (1920, 1080) if DEITADO else (1080, 1920)
 AREA = "painel da direita vazio" if DEITADO else "metade inferior vazia"
 words = json.load(open(os.path.join(proj, cfg.get("words", "words.json"))))
-# "remover": trechos da fala que saem do reel ([[ini, fim], ...] em segundos do video original), para caber nos
-# 60 s. As palavras dentro deles somem e o corte de pausa faz o resto (o buraco vira uma pausa longa)
-REMOVER = [(float(a), float(b)) for a, b in cfg.get("remover", [])]
-if REMOVER:
-    antes = len(words)
-    words = [w for w in words if not any(a - 0.05 <= w["s"] and w["e"] <= b + 0.05 for a, b in REMOVER)]
-    print(f"remover: {antes - len(words)} palavras fora ({', '.join(f'{a:.1f}-{b:.1f}s' for a, b in REMOVER)})")
 sents = json.load(open(os.path.join(proj, cfg.get("sents", "sents.json"))))
-if REMOVER: sents = [x for x in sents if not any(a - 0.05 <= x["s"] and x["e"] <= b + 0.05 for a, b in REMOVER)]
+# "regravacoes": a tentativa errada de uma frase que ele gravou de novo, com o silencio ate recomecar ([[ini, fim], ...]
+# em segundos do original). Sai inteira, sem a regra da frase inteira: so a tentativa boa fica (30/11/2026: "Gravei 2
+# vezes a mesma frase [...] voce manteve os segundos de silencio"). Ache-a transcrevendo sem vad_filter (transcribe.py
+# avisa as suspeitas: palavra com mais de 1 s, buraco de mais de 1,5 s dentro da frase)
+REGRAV = [(float(a), float(b)) for a, b in cfg.get("regravacoes", [])]
+if REGRAV:
+    antes = len(words); words = regras.tirar_trechos(words, REGRAV)
+    sents = [x for x in sents if not any(a - 0.05 <= x["s"] and x["e"] <= b + 0.05 for a, b in REGRAV)]
+    print(f"regravacoes: {antes - len(words)} palavras da tentativa errada fora ({', '.join(f'{a:.1f}-{b:.1f}s' for a, b in REGRAV)})")
+# "remover": frases que saem do reel ([[ini, fim], ...] em segundos do video original), para caber nos 60 s. As
+# palavras dentro delas somem e o corte de pausa faz o resto. SO FRASES INTEIRAS e nunca a de abertura (30/11/2026, o
+# dono: "Cortou a minha primeira frase no meio"): o trecho que pega meia frase cresce ate a frase inteira, e o que pega
+# o gancho e ignorado
+REMOVER, _avisos = regras.expandir_remover(cfg.get("remover", []), words)
+for _a in _avisos: print("remover:", _a)
+if REMOVER:
+    antes = len(words); words = regras.tirar_trechos(words, REMOVER)
+    print(f"remover: {antes - len(words)} palavras fora ({', '.join(f'{a:.1f}-{b:.1f}s' for a, b in REMOVER)})")
+    sents = [x for x in sents if not any(a - 0.05 <= x["s"] and x["e"] <= b + 0.05 for a, b in REMOVER)]
+for _a, _b, _m in regras.suspeitas_de_regravacao(words):
+    print(f"aviso: possivel regravacao em {_a:.1f}-{_b:.1f}s ({_m}): transcreva sem vad_filter e, se houver tentativa "
+          f"errada, ponha-a com o silencio em \"regravacoes\"")
 frames_dir = os.path.join(proj, cfg.get("frames", "src_frames"))
 frame_count = len([f for f in os.listdir(frames_dir) if f.endswith(".jpg")])
 src_total = frame_count / FPS
@@ -50,9 +67,31 @@ def cortar(GAP, PRE, POST):
     # "tail": seconds kept after the last word (frames beyond the source hold the last frame, audio is padded)
     segs.append([start, words[-1]["e"] + cfg.get("tail", 1.2)])
     return segs
+# olhar para o lado (30/11/2026, o dono: "um frame comigo olhando para o lado, onde eu estou olhando para o texto [...]
+# tem que ser removido esse finalzinho depois da minha fala"): com o olhar.json do olhar.py, as pausas perdem os quadros
+# em que ele desvia o olhar e o plano termina logo no fim da palavra. A fala nunca e cortada
+OLHARES, silencio = [], None
+if os.path.exists(os.path.join(proj, "olhar.json")) and cfg.get("aparar_olhar", True):
+    OLHARES = regras.trechos_de_olhar(json.load(open(os.path.join(proj, "olhar.json"))), cfg.get("olhar_limiar", 0.3))
+    try:   # voz ou silencio no audio da transcricao: o fim de palavra que o Whisper esticou sobre o olhar para o lado
+        import wave, numpy as np
+        _wf = wave.open(os.path.join(proj, "audio16k.wav")); _sr = _wf.getframerate()
+        _x = np.frombuffer(_wf.readframes(_wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+        _hop = int(0.05 * _sr); _db = 20 * np.log10(np.sqrt(np.mean(_x[:len(_x) // _hop * _hop].reshape(-1, _hop) ** 2, axis=1)) + 1e-9)
+        _lim = (np.percentile(_db, 20) + np.percentile(_db, 80)) / 2
+        def silencio(a, b):
+            j0, j1 = int(a / 0.05), max(int(a / 0.05) + 1, int(b / 0.05))
+            return b - a < 0.05 or (j0 < len(_db) and float(np.percentile(_db[j0:j1], 80)) < _lim)
+    except Exception:
+        silencio = None
+    print(f"olhar: {len(OLHARES)} trechos com o olhar para o lado ({sum(b - a for a, b in OLHARES):.1f}s)")
 NIVEIS = [(cfg.get("silence_gap", 0.55), 0.14, 0.22), (0.35, 0.10, 0.16), (0.25, 0.08, 0.12)]
 for nivel, (GAP, PRE, POST) in enumerate(NIVEIS):
     segs = cortar(GAP, PRE, POST)
+    if OLHARES:
+        _antes = sum(b - a for a, b in segs); segs = regras.aparar_olhar(segs, words, OLHARES, silencio)
+        if nivel == 0 and _antes - sum(b - a for a, b in segs) > 0.01:
+            print(f"olhar: {_antes - sum(b - a for a, b in segs):.2f}s de olhar para o lado tirados das pausas")
     if sum(b - a for a, b in segs) <= LIMITE: break
 total_previsto = sum(b - a for a, b in segs)
 if total_previsto > LIMITE:
@@ -395,6 +434,10 @@ for h in cfg.get("hits", []):
 inserts = []
 for ins in cfg.get("inserts", []):
     inserts.append({"t": round(T(ins["at"]) - 0.1, 3), "dur": ins.get("dur", 1.3), "img": ins["img"]})
+# cada brasao so quando ele fala daquele orgao (30/11/2026: o logo da Policia Civil na fala da PMERJ)
+for _a in regras.conferir_inserts(inserts, W): print("aviso:", _a)
+for ins in inserts:
+    print(f"insert {os.path.basename(ins['img'])} em {ins['t']:.2f}s: \"{' '.join(w['w'] for w in W if w['e'] >= ins['t'] - 0.6 and w['s'] <= ins['t'] + 1.0)}\"")
 
 # asset paths: "assets/..." resolves inside the skill's assets folder, anything else inside the project dir
 SKILL_ASSETS = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "assets"))
@@ -516,7 +559,9 @@ tl = {"fps": FPS, "frameCount": frame_count, "framePrefix": cfg.get("frames", "s
       "subir": subir, "rostoCy": int(face_cy[len(face_cy) // 2]) if tem_rosto else None,
       # do reel na rua que o Casil aprovou (out/2026): zoom de entrada e transicao em zoom entre os planos
       "transicao": cfg.get("transicao", "corte"), "entradaZoom": cfg.get("entrada_zoom"),
-      "visual": VISUAL, "dinamico": dinamico, "sfx": sfx}
+      "visual": VISUAL, "dinamico": dinamico, "sfx": sfx,
+      # cada emenda (fim de um trecho e comeco do seguinte, no original) para a folha do emendas.py
+      "emendas": [{"out": e2["out"], "fim": round(e1["src"] + e1["dur"], 3), "ini": e2["src"]} for e1, e2 in zip(edl, edl[1:])]}
 json.dump(tl, open(os.path.join(proj, "timeline.json"), "w"), ensure_ascii=False, indent=1)
 print("cards", [(round(c["t"], 2), c["title"].replace("<br>", " ")) for c in cards])
 print("scenes", [(round(s["t"], 2), round(s["dur"], 2), s["type"]) for s in scenes])
