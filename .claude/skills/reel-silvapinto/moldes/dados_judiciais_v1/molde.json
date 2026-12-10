@@ -1,0 +1,29 @@
+{
+  "id": "dados_judiciais_v1",
+  "nome": "Dados judiciais (carimbo, calendário, contadores, documento, linha do tempo, contagem regressiva)",
+  "descricao": "Anúncio narrado em motion graphics, sem gravação: fundo azul-noite com grade e partículas douradas, brasão do órgão com carimbo vermelho que racha no gancho, calendário que vira até a data, contador que rola até o número, cartões com número e etiqueta sobre um documento com marca-texto, linha do tempo com total que explode, tela dividida (esperando x recuperando), contagem regressiva com dias riscados e cartão final com a logo oficial e o WhatsApp. Legenda palavra a palavra, transições zoom/chicote/glitch e som (whoosh na troca de cena, impacto e tiques). Serve para notícia de decisão ou convocação por ordem judicial, com datas e números oficiais.",
+  "tipos_de_cena": [
+    "gancho_carimbo",
+    "data_contador",
+    "cartoes_numeros",
+    "documento_marcatexto",
+    "linha_do_tempo",
+    "total_explosao",
+    "comparacao_espera",
+    "contagem_regressiva",
+    "cartao_final"
+  ],
+  "exige": {
+    "ultima_cena": "cartao_final",
+    "brasao_do_orgao": true
+  },
+  "formatos": {"9x16": [1080, 1920], "4x5": [1080, 1350]},
+  "fps": 30,
+  "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
+  "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) no canto e no cartão final", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021"],
+  "origem": "Anúncio narrado da PC PR (retornos por ordem judicial), feito em 10/12/2026",
+  "adicionado_em": "2026-12-10",
+  "aprovado_em": "2026-12-10",
+  "aprovado_por": "o dono: \"Eu gostei bastante desse vídeo\"",
+  "exemplo": "exemplo/roteiro.json"
+}

@@ -1,0 +1,96 @@
+{
+  "id": "pcpr_retornos_judiciais_2026-12-10",
+  "titulo": "Eliminado da PC PR? A Justiça já está devolvendo candidatos ao concurso",
+  "orgao": {"sigla": "PC PR", "nome": "Polícia Civil do Paraná", "brasao": "brasao_pcpr.png"},
+  "fontes": [
+    "Publicações oficiais do concurso da PC PR de 02/12, 04/12 e 09/12/2026 (convocações para a discursiva de Delegado e resultado da objetiva de Agente por ordem judicial). Conferir de novo antes de reaproveitar os números."
+  ],
+  "cenas": [
+    {
+      "tipo": "gancho_carimbo",
+      "fala": "Foi eliminado da Polícia Civil do Paraná? Presta atenção.",
+      "carimbo": {"texto": "ELIMINADO", "em": "eliminado", "racha_em": "civil", "abre_em": "presta"},
+      "titulo": [
+        [{"t": "ELIMINADO", "em": "polícia-0.05", "dy": 120}],
+        [{"t": "DA", "em": "do", "cor": "ouro", "fx": "bate", "escala": 2},
+         {"t": "PC PR?", "em": "paraná", "cor": "ouro", "fx": "bate", "escala": 2.6, "giro": -6}]
+      ],
+      "selo": {"texto": "Presta atenção", "em": "presta"}
+    },
+    {
+      "tipo": "data_contador",
+      "fala": "Ontem, 9 de dezembro, oito candidatos que estavam fora voltaram ao concurso. Por ordem judicial.",
+      "kicker": {"texto": "Ontem"},
+      "calendario": {"mes": "DEZ", "de": 4, "ate": 9, "em": "9"},
+      "contador": {"valor": 8, "em": "oito", "rotulo": "CANDIDATOS", "rotulo_em": "candidatos"},
+      "frase": [[{"t": "VOLTARAM", "em": "voltaram", "dy": 110},
+                 {"t": "AO", "em": "ao", "cor": "ouro", "dy": 110},
+                 {"t": "CONCURSO", "em": "concurso", "cor": "ouro", "fx": "bate", "escala": 1.45}]],
+      "martelo": {
+        "inicio_em": "por", "em": "ordem",
+        "frase": [[{"t": "POR ORDEM", "em": "ordem", "fx": "bate", "escala": 1.8}],
+                  [{"t": "JUDICIAL", "em": "judicial", "cor": "ouro", "fx": "bate", "escala": 2.2, "giro": 4}]]
+      }
+    },
+    {
+      "tipo": "cartoes_numeros",
+      "fala": "Cinco candidatos a Delegado foram convocados para a prova discursiva. Três Agentes entraram no resultado da objetiva.",
+      "documento": {"titulo": "COMUNICADO", "marca_em": "discursiva"},
+      "cartoes": [
+        {"numero": "5", "rotulo": "DELEGADOS", "etiqueta": "DISCURSIVA", "em": "cinco", "rotulo_em": "delegado", "seta_em": "convocados", "etiqueta_em": "discursiva"},
+        {"numero": "3", "rotulo": "AGENTES", "etiqueta": "OBJETIVA", "em": "três", "rotulo_em": "agentes", "seta_em": "entraram", "etiqueta_em": "resultado"}
+      ]
+    },
+    {
+      "tipo": "linha_do_tempo",
+      "fala": "E não foi a primeira vez. Desde 2 de dezembro, já são vinte e cinco Delegados incluídos na discursiva pela Justiça.",
+      "frase": [[{"t": "NÃO FOI A", "em": "não", "dy": 90},
+                 {"t": "PRIMEIRA VEZ", "em": "primeira", "cor": "ouro", "fx": "bate", "escala": 2}]],
+      "linha_em": "desde",
+      "marcos": [
+        {"data": "02/12", "valor": "15", "em": "2"},
+        {"data": "04/12", "valor": "5", "em": "2+0.42"},
+        {"data": "09/12", "valor": "5", "em": "dezembro+0.38"}
+      ],
+      "total": {
+        "valor": 25, "de_em": "vinte", "em": "cinco",
+        "frase": [[{"t": "DELEGADOS", "em": "delegados", "dy": 60},
+                   {"t": "INCLUÍDOS", "em": "incluídos", "dy": 60},
+                   {"t": "PELA JUSTIÇA", "em": "justiça", "cor": "ouro", "fx": "bate", "escala": 2}]]
+      }
+    },
+    {
+      "tipo": "comparacao_espera",
+      "fala": "A Justiça já está devolvendo candidatos ao concurso. Enquanto você espera a banca mudar de ideia, outros já recuperaram a vaga.",
+      "manchete": [
+        [{"t": "A JUSTIÇA", "em": "a", "fx": "bate", "escala": 1.8}, {"t": "JÁ ESTÁ", "em": "já", "dy": 80}],
+        [{"t": "DEVOLVENDO", "em": "devolvendo", "cor": "ouro", "fx": "bate", "escala": 2}],
+        [{"t": "CANDIDATOS", "em": "candidatos", "cor": "ouro", "fx": "bate", "escala": 2, "giro": -4}]
+      ],
+      "esteira": {"em": "candidatos", "chega_em": "concurso", "destino": "CONCURSO"},
+      "divide_em": "enquanto",
+      "esquerda": {"titulo": "ESPERANDO A BANCA", "em": "enquanto", "trava_em": "espera", "para_em": "mudar", "rotulo": "parado"},
+      "direita": {"titulo": "RECUPERANDO A VAGA", "em": "outros", "titulo_em": "recuperaram-0.05"}
+    },
+    {
+      "tipo": "contagem_regressiva",
+      "fala": "A discursiva do Delegado é dia 20. Cada dia parado conta contra você.",
+      "kicker": {"texto": "Prova discursiva · Delegado", "em": "discursiva"},
+      "data": {"dia": 20, "mes": "/12", "de_em": "discursiva", "em": "20"},
+      "risca_em": "cada",
+      "frase": [
+        [{"t": "CADA DIA", "em": "cada", "fx": "bate", "escala": 1.8}, {"t": "PARADO", "em": "parado", "dy": 70}],
+        [{"t": "CONTA CONTRA", "em": "conta", "cor": "vermelho", "fx": "bate", "escala": 2}, {"t": "VOCÊ", "em": "você", "cor": "vermelho", "fx": "alarme"}]
+      ]
+    },
+    {
+      "tipo": "cartao_final",
+      "fala": "Silva Pinto Advocacia. Analisamos o seu caso individualmente. Chama no WhatsApp agora.",
+      "frase": [
+        [{"t": "ANALISAMOS", "em": "analisamos", "dy": 80}, {"t": "O SEU CASO", "em": "seu", "dy": 80}],
+        [{"t": "INDIVIDUALMENTE", "em": "individualmente", "cor": "ouro", "fx": "bate", "escala": 1.7}]
+      ],
+      "logo_em": "silva", "linha_em": "advocacia", "botao_em": "chama", "link_em": "whatsapp"
+    }
+  ]
+}
