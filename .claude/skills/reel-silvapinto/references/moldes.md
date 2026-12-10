@@ -130,6 +130,58 @@ Linhas de frase aceitam `barra` (`branca`, `primaria`, `preta`, `destaque`, `nen
 jeito (`tema` > `orgao.sigla` > `padrao`). A cor `vermelho` das palavras vira a cor `alerta` do tema; a barra
 `primaria` é a cor da tarja do tema.
 
+### Tipos de cena do `virada_candidato_v1` (em teste, `aprovado_em: null`)
+
+**Origem (10/12/2026).** O dono: "Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo
+público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo." Terceiro look, longe
+do telejornal e do painel de dados: **"A VIRADA DO CANDIDATO"**, narrativa de cinema da jornada de um candidato.
+Testado no anúncio do CBM MA (campanha Maranhão, 10/12/2026). Só faça o merge depois da aprovação do dono.
+
+Look: faixas de cinema (letterbox) com a logo e o brasão na de cima e a legenda e o aviso na de baixo, raios de luz e
+poeira no ar, grão de filme, empurrão lento de câmera em toda cena, tipografia grande (Bebas Neue; Fraunces na frase
+"antes") que entra por máscara. Uma **silhueta genérica** (sem rosto, sem farda, de mochila: nenhuma pessoa real nem
+corporação) fica parada de cabeça baixa no frio e anda até a luz. O **clima** vai do azul-acinzentado dessaturado ao
+dourado conforme a história vira, por cima das cores do tema (`destaque` = números, palavras `ouro`, trilha acesa;
+`alerta` = palavras `vermelho`/`alarme`). **Trilha da jornada** fixa sob as cenas: INSCRIÇÃO → PROVA → ELIMINADO →
+RECURSO NEGADO → JUSTIÇA → CONVOCADO?, com as etapas frias em cinza, as quentes em dourado e uma silhueta pequena
+andando até a etapa de cada cena (a 1ª cena fica em ELIMINADO, o cartão final em CONVOCADO?, as do meio entre as duas).
+A última etapa é sempre pergunta e o cartão final diz "o caminho existe": **nunca** resultado garantido; os números são
+os fatos do roteiro, nunca casos do escritório.
+
+| tipo | campos | uso |
+|---|---|---|
+| `abertura_virada` | `kicker` {texto, em}, `titulo` (linhas), `racha` {texto, em, racha_em}, `selo` {texto, em} | palavra-chave e pergunta; a palavra que racha (ELIMINADO) em tom frio; silhueta parada |
+| `jornada_marcos` | `frase`, `linha_em`, `marcos` [{texto, valor, em, estado}], `total` {valor, de_em, em, frase} | o caminho em diagonal com as etapas que acendem e a silhueta subindo; `estado` `frio`/`quente`/`neutro` (sem ele, sai do texto: ELIMINADO, NEGADO... frio; JUSTIÇA, CONVOCADO... quente) |
+| `numero_titulo` | `kicker`, `frase_topo`, `numero` {valor, de_em, em, rotulo, rotulo_em}, `frase`, `cartoes` (até 3) [{numero, rotulo, etiqueta, em, rotulo_em, etiqueta_em}] | número como título de cinema (sobe contando, raios atrás); sem `numero`, os cartões viram os números grandes |
+| `contador_dias` | `kicker`, `data` {dia, mes, de, de_em, em, rotulo}, `contador` {valor, em, rotulo, rotulo_em}, `modo` (`acende`/`apaga`), `risca_em`, `frase`, `frase2` | data como título, contador e a régua de dias (de `data.de` até `data.dia`, ou 14) que acende com a silhueta andando, ou se apaga dia a dia (`apaga`, a partir de `risca_em`); sem `data`, sem régua |
+| `documento_luz` | `documento` {titulo, subtitulo, selo, processo, processo_info, processo_alerta, texto, marca, fonte, marcas [{em, linha, nota}]}, `frase` | documento sob um facho de luz, marca-texto e notas; `processo` numa tarja grande acima da folha (ver "Número do processo") |
+| `virada_frase` | `antes`, `risca_em`, `faixa` {texto}, `depois`, `numero` {valor, de_em, em, rotulo} | a virada: a frase fria racha e cai, a linha de luz do horizonte acende (o clima vai para o quente), a frase "depois" entra só depois |
+| `parado_movimento` | `manchete`, `divide_em`, `esquerda` {titulo, em, para_em, rotulo}, `direita` {titulo, em, titulo_em, rotulo}, `ou` | tela dividida na diagonal: PARADO (frio, relógio que para, cabeça baixa) × EM MOVIMENTO (quente, silhueta andando) |
+| `cartao_final` | `frase`, `kicker` (padrão "O caminho existe"; `""` tira), `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último**: a silhueta entra na luz, logo oficial, WhatsApp e aviso da OAB |
+
+Campos de toda cena: `entrada` (`luz`, `mascara`, `corte`, `zoom`; os nomes dos outros moldes viram o mais parecido),
+`clima` (`frio`, `quente`, número 0 a 1 ou `[início, fim]`) e `etapa` (índice ou texto da etapa da trilha). Na raiz:
+`jornada` (lista de etapas, no lugar da padrão; `false` tira a trilha). Palavras: `fx` também aceita `revela` (letras
+que se fecham do espaçado) e `cor` também `quente`; linha com `"fonte": "serif"` sai em Fraunces. O `tam` do roteiro
+sai 18% maior na Bebas (ela é estreita).
+
+**Aceita os tipos genéricos** (`aceita` no `molde.json`): `gancho_carimbo` e `abertura_plantao` -> `abertura_virada`
+(o carimbo vira a palavra que racha; a faixa do plantão, o kicker), `data_contador`, `contagem_regressiva` (`apaga`) e
+`manchete_digitada` -> `contador_dias`, `cartoes_numeros`, `painel_numeros` e `total_explosao` -> `numero_titulo`,
+`linha_do_tempo` -> `jornada_marcos` (data e valor de cada marco viram a etapa), `documento_marcatexto` e
+`pagina_diario_marcatexto` -> `documento_luz`, `letreiro_destaque` -> `virada_frase`, `comparacao_espera` e `comparacao`
+-> `parado_movimento`. Um roteiro dos outros dois moldes sai neste.
+
+**Cores.** As do `temas.json`, como nos outros. Tons próprios em `por_molde.virada_candidato_v1`: `frio` (tom frio do
+fundo e da dessaturação), `quente` (dourado do fim), `luz` (raios, poeira, linha da virada), e também `destaque`,
+`alerta`, `legenda`; sem eles, `frio` = `fundo` puxado para o azul-acinzentado, `quente` = âmbar com um pouco do
+`destaque`, `luz` = creme com um pouco do `destaque`. No roteiro: `"tema": {"virada_candidato_v1": {"luz": "#FFE0A8"}}`.
+
+**Som** (`perfil: virada` no `som.py`, todo sintetizado): drone grave que vai de um acorde menor a um maior seguindo
+`EVENTS.clima`, riser antes de cada troca, impacto grave com cauda nos fortes e batida surda nos leves, tique de relógio
+na régua, sino suave nas etapas quentes, swell na virada (`EVENTS.virada`) e acorde maior no cartão final. Efeitos ~16 dB
+abaixo da voz.
+
 ## Anúncio pago: palavra-chave no primeiro quadro
 
 **Origem (10/12/2026).** Nos anúncios de heteroidentificação, o dono: "tem que ser rápido a gente falar

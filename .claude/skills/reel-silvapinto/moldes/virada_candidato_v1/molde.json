@@ -1,0 +1,45 @@
+{
+  "id": "virada_candidato_v1",
+  "nome": "A virada do candidato (jornada cinematográfica: do frio ao quente, silhueta no caminho, trilha de etapas)",
+  "descricao": "Anúncio narrado com cara de filme, sem gravação: faixas de cinema, raios de luz e poeira no ar, grão de filme, empurrão lento de câmera em toda cena e tipografia grande (Bebas Neue / Fraunces) que entra por máscara. Conta a jornada de um candidato: uma silhueta genérica (sem rosto, sem farda, nenhuma pessoa real) parada de cabeça baixa no frio, que anda e sobe o caminho até a luz. O clima vai do azul-acinzentado dessaturado (eliminação, recurso negado) ao dourado (a virada), por cima das cores de destaque do tema do órgão. Trilha fixa embaixo com as etapas INSCRIÇÃO, PROVA, ELIMINADO, RECURSO NEGADO, JUSTIÇA e CONVOCADO? (sempre com interrogação), que acendem conforme a história anda, com a silhueta pequena andando nela. Cenas: abertura com a palavra que racha, caminho em diagonal com etapas que acendem, número como título de cinema com raios, contador de dias com régua que acende ou se apaga, documento sob um facho de luz com o número do processo grande, a virada (frase fria que racha e a linha de luz do horizonte) e tela dividida parado × em movimento; cartão final com a silhueta entrando na luz, 'o caminho existe', logo oficial e WhatsApp. Transições por luz, máscara diagonal, corte e zoom; som cinematográfico sintetizado (perfil virada no som.py: drone grave que vai do menor ao maior com o clima, risers, impactos suaves, nenhuma música protegida).",
+  "tipos_de_cena": [
+    "abertura_virada",
+    "jornada_marcos",
+    "numero_titulo",
+    "contador_dias",
+    "documento_luz",
+    "virada_frase",
+    "parado_movimento",
+    "cartao_final"
+  ],
+  "aceita": {
+    "gancho_carimbo": "abertura_virada",
+    "abertura_plantao": "abertura_virada",
+    "data_contador": "contador_dias",
+    "contagem_regressiva": "contador_dias",
+    "manchete_digitada": "contador_dias",
+    "cartoes_numeros": "numero_titulo",
+    "painel_numeros": "numero_titulo",
+    "total_explosao": "numero_titulo",
+    "linha_do_tempo": "jornada_marcos",
+    "documento_marcatexto": "documento_luz",
+    "pagina_diario_marcatexto": "documento_luz",
+    "letreiro_destaque": "virada_frase",
+    "comparacao_espera": "parado_movimento",
+    "comparacao": "parado_movimento"
+  },
+  "temas": {"arquivo": "../temas.json", "tons_proprios": "por_molde.virada_candidato_v1 (frio, quente, luz, destaque, alerta, legenda); sem eles, frio/quente/luz saem das cores simples e destaque/alerta/legenda são os do tema"},
+  "exige": {
+    "ultima_cena": "cartao_final",
+    "brasao_do_orgao": true
+  },
+  "formatos": {"9x16": [1080, 1920], "4x5": [1080, 1350]},
+  "fps": 30,
+  "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
+  "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) na faixa de cima e no cartão final", "brasão do órgão na faixa de cima", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "trilha da jornada com a última etapa sempre em pergunta (CONVOCADO?)"],
+  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do CBM MA (campanha Maranhão).",
+  "adicionado_em": "2026-12-10",
+  "aprovado_em": null,
+  "aprovado_por": null,
+  "exemplo": "exemplo/roteiro.json"
+}

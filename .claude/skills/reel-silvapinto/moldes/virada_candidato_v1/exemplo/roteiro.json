@@ -1,0 +1,308 @@
+{
+ "id": "cbmma_soldado_anulacao_2026-12-10",
+ "titulo": "CBM MA Soldado: 12 questões passíveis de anulação",
+ "data": "2026-12-10",
+ "anuncio_pago": true,
+ "palavra_chave": "CBM MA",
+ "pronuncia": {
+  "CBM": "cê-bê-ême",
+  "MA": "ême-á"
+ },
+ "tema": {
+  "preset": "padrao",
+  "fundo": "#2A0A0C",
+  "primaria": "#3E0F12",
+  "secundaria": "#B81F11",
+  "destaque": "#F2C14E",
+  "alerta": "#FFD23F"
+ },
+ "orgao": {
+  "sigla": "CBM MA",
+  "nome": "Corpo de Bombeiros Militar do Maranhão",
+  "local": "MARANHÃO",
+  "brasao": "brasao_cbmma.png"
+ },
+ "fontes": [
+  "Fatos fornecidos pelo escritório (brief da campanha Maranhão, 10/12/2026): 12 questões passíveis de anulação na objetiva de Soldado Combatente e 6 na de Músico, 6 delas de Conhecimentos Gerais (comuns a todos os cargos); menor nota chamada no Combatente 69 (ampla), 64 (pretos e pardos), 40 (PcD); exames de saúde até 13/12, heteroidentificação 12 e 13/12, resultado dessas etapas em 06/01.",
+  "Brasão: cbm.ssp.ma.gov.br (wp-content/uploads/2018/01/Corpo-de-Bombeiros-Militar.png)."
+ ],
+ "letreiro": [
+  "CBM MA Soldado Combatente: 12 questões passíveis de anulação",
+  "CBM MA Músico: 6 questões passíveis de anulação",
+  "6 delas de Conhecimentos Gerais, comuns a todos os cargos",
+  "Exames de saúde até 13/12 · Heteroidentificação em 12 e 13/12",
+  "Resultado dessas etapas: 06/01"
+ ],
+ "cenas": [
+  {
+   "tipo": "abertura_plantao",
+   "fala": "CBM MA: vai ver outro candidato vestir a farda que era sua?",
+   "banner": {
+    "texto": "URGENTE",
+    "em": "CBM"
+   },
+   "cartao_em": "CBM",
+   "manchete": [
+    {
+     "tam": 150,
+     "barra": "primaria",
+     "palavras": [
+      {
+       "t": "CBM MA:",
+       "em": "CBM"
+      }
+     ]
+    },
+    {
+     "tam": 120,
+     "barra": "branca",
+     "palavras": [
+      {
+       "t": "OUTRO NA FARDA",
+       "em": "outro"
+      }
+     ]
+    },
+    {
+     "tam": 120,
+     "barra": "branca",
+     "palavras": [
+      {
+       "t": "QUE ERA",
+       "em": "que"
+      },
+      {
+       "t": "SUA?",
+       "em": "sua",
+       "cor": "vermelho"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "painel_numeros",
+   "fala": "Identificamos doze questões passíveis de anulação na objetiva do Soldado Combatente, e seis na do Músico.",
+   "titulo": {
+    "texto": "PASSÍVEIS DE ANULAÇÃO"
+   },
+   "paineis": [
+    {
+     "numero": "12",
+     "rotulo": "COMBATENTE",
+     "etiqueta": "QUESTÕES",
+     "em": "doze",
+     "rotulo_em": "combatente",
+     "etiqueta_em": "questões"
+    },
+    {
+     "numero": "6",
+     "rotulo": "MÚSICO",
+     "etiqueta": "QUESTÕES",
+     "em": "seis",
+     "rotulo_em": "músico",
+     "etiqueta_em": "músico+0.2"
+    }
+   ]
+  },
+  {
+   "tipo": "manchete_digitada",
+   "fala": "Seis delas são de Conhecimentos Gerais, comuns a todos os cargos.",
+   "contador": {
+    "valor": 6,
+    "em": "seis",
+    "rotulo": "QUESTÕES",
+    "rotulo_em": "delas"
+   },
+   "manchete": [
+    [
+     {
+      "t": "CONHECIMENTOS",
+      "em": "conhecimentos"
+     }
+    ],
+    [
+     {
+      "t": "GERAIS",
+      "em": "gerais"
+     }
+    ]
+   ],
+   "rodape": {
+    "frase": [
+     {
+      "barra": "primaria",
+      "palavras": [
+       {
+        "t": "COMUNS A TODOS",
+        "em": "comuns",
+        "fx": "digita"
+       }
+      ]
+     },
+     {
+      "tam": 110,
+      "palavras": [
+       {
+        "t": "OS CARGOS",
+        "em": "cargos",
+        "cor": "ouro",
+        "fx": "bate",
+        "escala": 1.5
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tipo": "painel_numeros",
+   "fala": "A menor nota chamada no Combatente foi 69 na ampla, 64 entre pretos e pardos e 40 entre as pessoas com deficiência. Ficou a poucos pontos?",
+   "manchete": [
+    {
+     "tam": 84,
+     "palavras": [
+      {
+       "t": "MENOR NOTA CHAMADA",
+       "em": "menor"
+      },
+      {
+       "t": "· COMBATENTE",
+       "em": "combatente",
+       "cor": "ouro"
+      }
+     ]
+    },
+    {
+     "tam": 96,
+     "palavras": [
+      {
+       "t": "FICOU A POUCOS PONTOS?",
+       "em": "ficou",
+       "cor": "ouro",
+       "fx": "bate",
+       "escala": 1.4
+      }
+     ]
+    }
+   ],
+   "paineis": [
+    {
+     "numero": "69",
+     "rotulo": "AMPLA",
+     "etiqueta": "PONTOS",
+     "em": "69",
+     "rotulo_em": "ampla"
+    },
+    {
+     "numero": "64",
+     "rotulo": "PRETOS E PARDOS",
+     "etiqueta": "PONTOS",
+     "em": "64",
+     "rotulo_em": "pretos"
+    },
+    {
+     "numero": "40",
+     "rotulo": "PCD",
+     "etiqueta": "PONTOS",
+     "em": "40",
+     "rotulo_em": "pessoas"
+    }
+   ]
+  },
+  {
+   "tipo": "painel_numeros",
+   "fala": "Os exames de saúde vão até 13 de dezembro, a heteroidentificação é nos dias 12 e 13, e o resultado dessas etapas sai em 6 de janeiro.",
+   "titulo": {
+    "texto": "PRÓXIMAS DATAS · CBM MA"
+   },
+   "paineis": [
+    {
+     "numero": "13/12",
+     "rotulo": "EXAMES DE SAÚDE",
+     "etiqueta": "ATÉ",
+     "em": "exames",
+     "rotulo_em": "saúde",
+     "etiqueta_em": "13"
+    },
+    {
+     "numero": "12-13/12",
+     "rotulo": "HETEROIDENTIFICAÇÃO",
+     "etiqueta": "NOS DIAS",
+     "em": "heteroidentificação",
+     "rotulo_em": "heteroidentificação+0.1",
+     "etiqueta_em": "dias"
+    },
+    {
+     "numero": "06/01",
+     "rotulo": "RESULTADO",
+     "etiqueta": "SAI EM",
+     "em": "resultado",
+     "rotulo_em": "resultado+0.1",
+     "etiqueta_em": "janeiro"
+    }
+   ]
+  },
+  {
+   "tipo": "letreiro_destaque",
+   "fala": "Vai deixar para depois e perder o prazo?",
+   "antes": [
+    [
+     {
+      "t": "DEIXAR PARA DEPOIS?",
+      "em": "vai"
+     }
+    ]
+   ],
+   "risca_em": "perder",
+   "faixa": {
+    "texto": "ATENÇÃO AO PRAZO"
+   },
+   "depois": [
+    [
+     {
+      "t": "E PERDER",
+      "em": "e"
+     }
+    ],
+    [
+     {
+      "t": "O PRAZO?",
+      "em": "prazo",
+      "cor": "vermelho",
+      "fx": "alarme"
+     }
+    ]
+   ]
+  },
+  {
+   "tipo": "cartao_final",
+   "fala": "Silva Pinto Advocacia. Analisamos o seu caso individualmente. Chama no WhatsApp agora.",
+   "frase": [
+    [
+     {
+      "t": "ANALISAMOS",
+      "em": "analisamos"
+     },
+     {
+      "t": "O SEU CASO",
+      "em": "seu"
+     }
+    ],
+    [
+     {
+      "t": "INDIVIDUALMENTE",
+      "em": "individualmente",
+      "cor": "ouro",
+      "fx": "bate",
+      "escala": 1.5
+     }
+    ]
+   ],
+   "logo_em": "silva",
+   "linha_em": "advocacia",
+   "botao_em": "chama",
+   "link_em": "whatsapp"
+  }
+ ]
+}
