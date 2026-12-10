@@ -175,22 +175,39 @@ const SEM3=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 
 // ---------- roteiro e palavras
 const R=window.ROTEIRO||{cenas:[]}, WD=window.WORDS||[];
-const ORG=R.orgao||{};
-// ---------- tema (cores do órgão): roteiro.tema = nome de um preset ou {primaria, secundaria, destaque, alerta, marca, fundo}
-// primaria = tarjas, faixa e painéis; secundaria = tom escuro dos painéis; destaque = acento claro (palavra dita, etiquetas);
-// alerta = palavras com cor "vermelho" (no tema PMERJ é âmbar: nada de vermelho); marca = marca-texto; fundo = estúdio.
-const TEMAS={
- padrao:{primaria:'#12357A',secundaria:'#0A1F4D',destaque:'#FFD23F',alerta:'#FF9F1C',marca:'#FFD23F',fundo:'#050C1E'},
- pmerj:{primaria:'#0E4BB8',secundaria:'#072C73',destaque:'#3FD8FF',alerta:'#FFB020',marca:'#8FE6FF',fundo:'#03102C'},
- pcerj:{primaria:'#13294B',secundaria:'#0A1730',destaque:'#8EC5FF',alerta:'#FFB020',marca:'#FFD23F',fundo:'#050A16'},
- pcpr:{primaria:'#25292F',secundaria:'#121418',destaque:'#F5B700',alerta:'#FF5A4E',marca:'#FFD23F',fundo:'#08090B'},
- prf:{primaria:'#0B2F6B',secundaria:'#061B40',destaque:'#FFD100',alerta:'#FF9F1C',marca:'#FFD23F',fundo:'#030C1E'},
- pf:{primaria:'#0A2240',secundaria:'#061428',destaque:'#F2C230',alerta:'#FF9F1C',marca:'#FFD23F',fundo:'#030914'},
-};
-const TEMA=(()=>{const rt=R.tema;const chave=norm0(typeof rt==='string'?rt:(ORG.tema||ORG.sigla||''));
- const base={...TEMAS.padrao,...(TEMAS[chave]||{})};return typeof rt==='object'&&rt?{...base,...rt}:base})();
-function norm0(x){return String(x).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'')}
+const ORG=typeof R.orgao==='string'?{sigla:R.orgao}:(R.orgao||{});  // "orgao": "PMERJ" (só a sigla) também vale
 const hex2=h=>{h=String(h).replace('#','');if(h.length===3)h=[...h].map(c=>c+c).join('');const n=parseInt(h,16);return [(n>>16)&255,(n>>8)&255,n&255]};
+// ---------- tema (cores do órgão): moldes/temas.json, comum a todos os moldes (injetado pelo render.js como window.TEMAS)
+// Escolha: roteiro.tema (nome de tema ou {preset, fundo, primaria, ...}) > roteiro.orgao (sigla, ou orgao.tema) > "padrao".
+// Os tons deste molde: primaria = tarjas, faixa e painéis ("tarja" no temas.json); secundaria = tom escuro dos painéis
+// ("painel"); destaque = acento claro (palavra dita, etiquetas); alerta = palavras com cor "vermelho" (na PMERJ é âmbar:
+// nada de vermelho); marca = marca-texto; fundo = estúdio ("estudio"). Vêm de tema.por_molde.plantao_noticia_v1 quando
+// o tema tem; senão saem das cores simples do tema (tarja = secundaria, painel = primaria escurecida, estudio = fundo
+// bem escurecido, marca = destaque). roteiro.tema {plantao_noticia_v1: {...}} acerta estes tons à mão.
+const MOLDE_ID='plantao_noticia_v1';
+const TEMA_PADRAO={fundo:'#14213F',primaria:'#182442',secundaria:'#2B4C8C',destaque:'#F0CF86',alerta:'#E3262E'};
+const TEMAS_ARQ=(window.TEMAS&&window.TEMAS.temas)||{};
+const chaveT=x=>String(x||'').toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g,'');
+function acharTema(nome){const c=chaveT(nome);if(!c)return null;
+ for(const[k,v]of Object.entries(TEMAS_ARQ))if(chaveT(k)===c||(v.apelidos||[]).some(a=>chaveT(a)===c))return[k,v];return null}
+const misturar=(a,b,x)=>'#'+hex2(a).map((v,i)=>Math.round(v+(hex2(b)[i]-v)*x).toString(16).padStart(2,'0')).join('').toUpperCase();
+const RTEMA=R.tema,TSOBRE=RTEMA&&typeof RTEMA==='object'?RTEMA:{};
+const TPEDIDO=typeof RTEMA==='string'?RTEMA:(TSOBRE.preset||ORG.tema||ORG.sigla);
+let[TEMA_NOME,TPRE]=acharTema(TPEDIDO)||acharTema('padrao')||['padrao',TEMA_PADRAO];
+if(TPEDIDO&&!acharTema(TPEDIDO))TEMA_NOME+=` (sem tema para "${TPEDIDO}")`;
+let TEMA_ERRO=null;
+const TEMA=(()=>{try{const S={};for(const k of['fundo','primaria','secundaria','destaque','alerta'])S[k]=TPRE[k]||TEMA_PADRAO[k];
+ const P=(TPRE.por_molde||{})[MOLDE_ID]||{};
+ const t={primaria:P.tarja||S.secundaria,secundaria:P.painel||misturar(S.primaria,'#000000',.3),destaque:P.destaque||S.destaque,
+  alerta:P.alerta||S.alerta,marca:P.marca||P.destaque||S.destaque,fundo:P.estudio||misturar(S.fundo,'#000000',.75)};
+ // cores simples trocadas no roteiro valem por cima (com o mesmo papel); depois os tons deste molde à mão
+ if(TSOBRE.secundaria)t.primaria=TSOBRE.secundaria;if(TSOBRE.primaria)t.secundaria=misturar(TSOBRE.primaria,'#000000',.3);
+ if(TSOBRE.destaque)t.destaque=t.marca=TSOBRE.destaque;if(TSOBRE.alerta)t.alerta=TSOBRE.alerta;if(TSOBRE.fundo)t.fundo=misturar(TSOBRE.fundo,'#000000',.75);
+ const M=TSOBRE[MOLDE_ID]||{};if(M.tarja)t.primaria=M.tarja;if(M.painel)t.secundaria=M.painel;if(M.estudio)t.fundo=M.estudio;
+ for(const k of['destaque','alerta','marca'])if(M[k])t[k]=M[k];
+ for(const v of Object.values(t))if(!/^#?[0-9a-fA-F]{6}$/.test(String(v).trim()))throw new Error(`tema: cor inválida "${v}" (use #RRGGBB)`);
+ return t}catch(e){TEMA_ERRO=e;return{primaria:'#2B4C8C',secundaria:'#11192E',destaque:'#F0CF86',alerta:'#E3262E',marca:'#F0CF86',fundo:'#050810'}}})();
+window.TEMA={nome:TEMA_NOME,cores:TEMA};
 const RGB=c=>hex2(c).join(',');
 const escurece=(c,f)=>'#'+hex2(c).map(v=>Math.round(v*f).toString(16).padStart(2,'0')).join('');
 {const rs=document.documentElement.style;rs.setProperty('--pri',TEMA.primaria);rs.setProperty('--pri2',TEMA.secundaria);rs.setProperty('--acc',TEMA.destaque);
@@ -538,7 +555,7 @@ function finalizar(built){
  document.querySelectorAll('.scene').forEach(s=>s.style.display='none');
  IMP=[...IMP0.filter(i=>i.forte),...IMP0.filter(i=>!i.forte)];
  const sting=[{t:0,tipo:'abre'}];if(FINAL_T!==null)sting.push({t:+(FINAL_T-.1).toFixed(3),tipo:'fecha'});
- window.EVENTS={perfil:'plantao',imp:IMP.map(i=>({t:+i.t.toFixed(3),forte:i.forte})),B:B.slice(1,NS).map(x=>+x.toFixed(3)),
+ window.EVENTS={perfil:'plantao',tema:TEMA_NOME,imp:IMP.map(i=>({t:+i.t.toFixed(3),forte:i.forte})),B:B.slice(1,NS).map(x=>+x.toFixed(3)),
   ticks:TICKS.map(x=>({t:+x.t.toFixed(3),g:x.g,tipo:x.tipo})),sting,dur:END};
 }
 
@@ -673,7 +690,7 @@ window.setTime=function(t){
  captions(t);
 };
 window.ERRO=null;
-let BUILT=null;try{BUILT=montar()}catch(e){window.ERRO=String(e.message||e)}
+let BUILT=null;try{if(TEMA_ERRO)throw TEMA_ERRO;BUILT=montar()}catch(e){window.ERRO=String(e.message||e)}
 // as cenas começam escondidas e o navegador só baixa a fonte quando ela aparece: carregar antes de medir
 const FONTES=['800 100px Manrope','700 30px Manrope','500 30px "JetBrains Mono"','600 80px Fraunces'];
 window.READY=Promise.all([document.fonts.ready,...FONTES.map(f=>document.fonts.load(f,'ÁÇÃÊ09').catch(()=>0)),...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r}))]).then(()=>{

@@ -1,7 +1,7 @@
 {
   "id": "plantao_noticia_v1",
   "nome": "Plantão de notícia (telejornal: vinheta URGENTE, selo URGENTE, tarjas, letreiro, painéis, página com marca-texto)",
-  "descricao": "Anúncio narrado com cara de plantão de telejornal, sem gravação: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE piscando), selo URGENTE + PLANTÃO com a data no alto, letreiro correndo embaixo com os itens do dia e 'ÚLTIMA HORA' piscando, estúdio com grade em perspectiva e riscos de luz, cartão do órgão com brasão, manchete datilografada em tarjas, data em placas (split-flap) e contador, painéis de números, página de jornal (ilustração) com zoom e marca-texto, faixa de destaque com letreiros correndo, tela dividida e cartão final. Cores do tema do órgão (roteiro.tema; PMERJ = azul royal, sem vermelho). Transições em faixa diagonal ou persiana; som de telejornal sintetizado (vinheta, teclas, whoosh suave).",
+  "descricao": "Anúncio narrado com cara de plantão de telejornal, sem gravação: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE piscando), selo URGENTE + PLANTÃO com a data no alto, letreiro correndo embaixo com os itens do dia e 'ÚLTIMA HORA' piscando, estúdio com grade em perspectiva e riscos de luz, cartão do órgão com brasão, manchete datilografada em tarjas, data em placas (split-flap) e contador, painéis de números, página de jornal (ilustração) com zoom e marca-texto, faixa de destaque com letreiros correndo, tela dividida e cartão final. Cores do tema do órgão (moldes/temas.json, o mesmo do dados_judiciais_v1; PMERJ = azul royal, sem vermelho). Transições em faixa diagonal ou persiana; som de telejornal sintetizado (vinheta, teclas, whoosh suave).",
   "tipos_de_cena": [
     "abertura_plantao",
     "manchete_digitada",
@@ -21,7 +21,7 @@
     "linha_do_tempo": "painel_numeros",
     "contagem_regressiva": "manchete_digitada"
   },
-  "temas": ["padrao (azul-marinho)", "pmerj (azul royal + ciano, sem vermelho)", "pcerj", "pcpr", "prf", "pf"],
+  "temas": {"arquivo": "../temas.json", "tons_proprios": "por_molde.plantao_noticia_v1 (tarja, painel, destaque, alerta, marca, estudio); sem eles, derivados das cores simples", "com_tons_proprios": ["PMERJ (azul royal + ciano, alerta âmbar, sem vermelho; o do vídeo aprovado)", "PCPR (grafite e amarelo)", "PRF", "PF"]},
   "exige": {
     "ultima_cena": "cartao_final",
     "brasao_do_orgao": true
@@ -33,6 +33,6 @@
   "origem": "Ideia aprovada pelo dono em 10/12/2026 (segundo molde da biblioteca); teste com os atos da PMERJ no DO RJ de 10/12/2026",
   "adicionado_em": "2026-12-10",
   "aprovado_em": "2026-12-10",
-  "aprovado_por": null,
+  "aprovado_por": "o dono: \"1. sim\" (10/12/2026), trocando o selo AO VIVO por URGENTE",
   "exemplo": "exemplo/roteiro.json"
 }
