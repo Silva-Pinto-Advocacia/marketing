@@ -56,7 +56,8 @@ def problemas(molde, roteiro):
     """O que impede este molde de montar este roteiro (lista vazia = serve)."""
     p = []
     tipos = [c.get('tipo') for c in roteiro['cenas']]
-    falta = sorted(set(tipos) - set(molde['tipos_de_cena']))
+    # o molde cobre os seus tipos de cena e os tipos genéricos que ele aceita (mapa "aceita": genérico -> tipo próprio)
+    falta = sorted(set(tipos) - set(molde['tipos_de_cena']) - set(molde.get('aceita', {})))
     if falta:
         p.append('tipos de cena que o molde não tem: ' + ', '.join(falta))
     ex = molde.get('exige', {})

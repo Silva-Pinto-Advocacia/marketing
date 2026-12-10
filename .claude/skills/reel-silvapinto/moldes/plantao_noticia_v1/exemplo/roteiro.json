@@ -1,0 +1,287 @@
+{
+ "id": "pmerj_plantao_2026-12-10",
+ "titulo": "Eliminado da PMERJ? 10 atos por ordem judicial no Diário Oficial de hoje",
+ "data": "2026-12-10",
+ "tema": "pmerj",
+ "orgao": {
+  "sigla": "PMERJ",
+  "nome": "Polícia Militar do Estado do Rio de Janeiro",
+  "local": "RIO DE JANEIRO · RJ",
+  "brasao": "brasao_pmerj.png"
+ },
+ "fontes": [
+  "Diário Oficial do Estado do Rio de Janeiro de 10/12/2026: PMERJ 2014, 3 convocações e 1 resultado de exame de saúde; PMERJ 2023, 2 convocações e 3 resultados de exame de saúde; 1 resultado de exame toxicológico. Todos por ordem judicial (10 atos). Candidatos não são clientes do escritório."
+ ],
+ "letreiro": [
+  "PMERJ 2014: 3 convocações por ordem judicial",
+  "PMERJ 2014: 1 resultado de exame de saúde",
+  "PMERJ 2023: 2 convocações por ordem judicial",
+  "PMERJ 2023: 3 resultados de exame de saúde",
+  "1 resultado de exame toxicológico",
+  "10 atos da PMERJ no Diário Oficial do RJ de hoje"
+ ],
+ "cenas": [
+  {
+   "tipo": "abertura_plantao",
+   "fala": "Foi eliminado da PMERJ? Presta atenção.",
+   "banner": {
+    "texto": "URGENTE"
+   },
+   "manchete": [
+    [
+     {
+      "t": "ELIMINADO",
+      "em": "eliminado"
+     }
+    ],
+    [
+     {
+      "t": "DA PMERJ?",
+      "em": "da"
+     }
+    ]
+   ],
+   "selo": {
+    "texto": "PRESTA ATENÇÃO",
+    "em": "presta"
+   }
+  },
+  {
+   "tipo": "manchete_digitada",
+   "fala": "Hoje, 10 de dezembro, o Diário Oficial do Rio publicou dez atos da PMERJ. Todos por ordem judicial.",
+   "chapeu": {
+    "texto": "HOJE",
+    "em": "hoje"
+   },
+   "data": {
+    "dia": 10,
+    "mes": "DEZ",
+    "em": "dezembro"
+   },
+   "contador": {
+    "valor": 10,
+    "em": "dez",
+    "rotulo": "ATOS DA PMERJ",
+    "rotulo_em": "atos"
+   },
+   "manchete": [
+    [
+     {
+      "t": "DIÁRIO",
+      "em": "diário"
+     },
+     {
+      "t": "OFICIAL",
+      "em": "oficial"
+     }
+    ],
+    [
+     {
+      "t": "DO RIO",
+      "em": "rio"
+     }
+    ]
+   ],
+   "rodape": {
+    "frase": [
+     {
+      "barra": "preta",
+      "palavras": [
+       {
+        "t": "TODOS",
+        "em": "todos",
+        "fx": "digita"
+       }
+      ]
+     },
+     {
+      "tam": 104,
+      "palavras": [
+       {
+        "t": "POR ORDEM JUDICIAL",
+        "em": "por",
+        "fx": "bate",
+        "escala": 1.6
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tipo": "painel_numeros",
+   "fala": "Cinco candidatos foram convocados: três da PMERJ 2014 e dois da PMERJ 2023.",
+   "titulo": {
+    "texto": "POR ORDEM JUDICIAL"
+   },
+   "total": {
+    "valor": 5,
+    "em": "cinco",
+    "rotulo": "CONVOCADOS",
+    "rotulo_em": "convocados"
+   },
+   "paineis": [
+    {
+     "numero": "3",
+     "rotulo": "PMERJ 2014",
+     "etiqueta": "CONVOCADOS",
+     "em": "três",
+     "rotulo_em": "2014",
+     "etiqueta_em": "2014+0.3"
+    },
+    {
+     "numero": "2",
+     "rotulo": "PMERJ 2023",
+     "etiqueta": "CONVOCADOS",
+     "em": "dois",
+     "rotulo_em": "2023",
+     "etiqueta_em": "2023+0.3"
+    }
+   ]
+  },
+  {
+   "tipo": "pagina_diario_marcatexto",
+   "fala": "Quatro resultados de exame de saúde e um de exame toxicológico, liberados pela Justiça.",
+   "pagina": {
+    "titulo": "DIÁRIO OFICIAL",
+    "selo": "DOCUMENTO",
+    "marcas": [
+     {
+      "em": "quatro",
+      "linha": 4,
+      "nota": "4 · EXAME DE SAÚDE"
+     },
+     {
+      "em": "um",
+      "linha": 11,
+      "nota": "1 · TOXICOLÓGICO"
+     }
+    ]
+   },
+   "frase": [
+    [
+     {
+      "t": "LIBERADOS",
+      "em": "liberados"
+     }
+    ],
+    [
+     {
+      "t": "PELA JUSTIÇA",
+      "em": "pela"
+     }
+    ]
+   ]
+  },
+  {
+   "tipo": "letreiro_destaque",
+   "fala": "A banca disse não. A Justiça mandou voltar.",
+   "antes": [
+    [
+     {
+      "t": "A BANCA",
+      "em": "banca"
+     },
+     {
+      "t": "DISSE NÃO",
+      "em": "não",
+      "cor": "vermelho",
+      "fx": "alarme"
+     }
+    ]
+   ],
+   "risca_em": "justiça",
+   "faixa": {
+    "texto": "DECISÃO JUDICIAL"
+   },
+   "depois": [
+    [
+     {
+      "t": "A JUSTIÇA",
+      "em": "a#1"
+     }
+    ],
+    [
+     {
+      "t": "MANDOU VOLTAR",
+      "em": "mandou",
+      "cor": "ouro",
+      "escala": 1.5
+     }
+    ]
+   ],
+   "numero": {
+    "valor": 10,
+    "rotulo": "ATOS POR ORDEM JUDICIAL EM UM SÓ DIA",
+    "de_em": "mandou",
+    "em": "voltar"
+   }
+  },
+  {
+   "tipo": "comparacao",
+   "fala": "Enquanto você aceita a eliminação, outros candidatos estão vestindo a farda.",
+   "manchete": [
+    [
+     {
+      "t": "ACEITAR",
+      "em": "enquanto",
+      "cor": "cinza"
+     },
+     {
+      "t": "OU",
+      "em": "aceita"
+     },
+     {
+      "t": "VOLTAR?",
+      "em": "outros",
+      "cor": "ouro",
+      "fx": "bate",
+      "escala": 1.6
+     }
+    ]
+   ],
+   "divide_em": "enquanto",
+   "esquerda": {
+    "titulo": "ACEITANDO A ELIMINAÇÃO",
+    "em": "enquanto",
+    "para_em": "eliminação",
+    "rotulo": "PARADO"
+   },
+   "direita": {
+    "titulo": "VESTINDO A FARDA",
+    "em": "outros",
+    "titulo_em": "vestindo",
+    "rotulo": "AGORA"
+   }
+  },
+  {
+   "tipo": "cartao_final",
+   "fala": "Silva Pinto Advocacia. Analisamos o seu caso individualmente. Chama no WhatsApp agora.",
+   "frase": [
+    [
+     {
+      "t": "ANALISAMOS",
+      "em": "analisamos"
+     },
+     {
+      "t": "O SEU CASO",
+      "em": "seu"
+     }
+    ],
+    [
+     {
+      "t": "INDIVIDUALMENTE",
+      "em": "individualmente",
+      "cor": "ouro",
+      "fx": "bate",
+      "escala": 1.5
+     }
+    ]
+   ],
+   "logo_em": "silva",
+   "linha_em": "advocacia",
+   "botao_em": "chama",
+   "link_em": "whatsapp"
+  }
+ ]
+}
