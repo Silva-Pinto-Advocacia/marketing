@@ -147,10 +147,54 @@ def texto_falado(roteiro):
     """As falas com cada sigla trocada pela forma falada (a pontuação em volta fica)."""
     pr = pronuncia(roteiro)
     out = []
-    for w in ' '.join(falas(roteiro)).split():
+    ws = ' '.join(falas(roteiro)).split()
+    ip = indice_pausa(roteiro)
+    for i, w in enumerate(ws):
         n = _nucleo(w)
         out.append(w.replace(n, ' '.join(pr[n]), 1) if n in pr else w)
+        if i == ip:
+            out.append(f'<break time="{pausa_chave(roteiro):.1f}s" />')
     return ' '.join(out)
+
+
+# Anúncio pago: a palavra-chave é uma frase curta e separada ("CBM Maranhão. Vai ver...?"), com uma pausa clara antes
+# da provocação (o dono, 10/12/2026: na mesma frase "está dando uma fonética muito ruim"). A voz recebe um
+# <break> depois do ponto, e o corte de silêncios mantém essa pausa (roteiro.pausa_palavra_chave, padrão 0,5 s; 0 tira).
+_TAG = re.compile(r'<[^<>]*>')
+
+
+def pausa_chave(roteiro):
+    return float(roteiro.get('pausa_palavra_chave', 0.5) or 0)
+
+
+def indice_pausa(roteiro):
+    """Índice (nas palavras escritas das falas) da palavra que fecha a frase da palavra-chave, ou None."""
+    pago = roteiro.get('anuncio_pago', bool(roteiro.get('palavra_chave')))
+    ch = (roteiro.get('palavra_chave') or '').split()
+    if not (pago and ch and pausa_chave(roteiro) > 0):
+        return None
+    ws = falas(roteiro)[0].split() if falas(roteiro) else []
+    i = len(ch) - 1
+    if len(ws) > i + 1 and re.search(r'[.!?:]$', ws[i]):
+        return i
+    return None
+
+
+def sem_tags(al):
+    """Tira do alinhamento do ElevenLabs os caracteres das tags (<break .../>) e o espaço que as segue."""
+    c, s, e = al['characters'], al['character_start_times_seconds'], al['character_end_times_seconds']
+    txt = ''.join(c)
+    fora = set()
+    for m in _TAG.finditer(txt):
+        b = m.end()
+        while b < len(txt) and txt[b] == ' ':
+            b += 1
+        fora.update(range(m.start(), b))
+    if not fora:
+        return al
+    keep = [i for i in range(len(c)) if i not in fora]
+    return {**al, 'characters': [c[i] for i in keep], 'character_start_times_seconds': [s[i] for i in keep],
+            'character_end_times_seconds': [e[i] for i in keep]}
 
 
 def checar_anuncio_pago(roteiro):
@@ -230,7 +274,18 @@ def cortar_silencios(raw, al, roteiro, adir):
     st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', err)]
     en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', err)]
     dur = _dur(raw)
-    cortes = [(a + 0.15, b - 0.15) for a, b in zip(st, en) if b - a > 0.35]
+    al = sem_tags(al)
+    # a pausa depois da frase da palavra-chave (anúncio pago) fica com pausa_palavra_chave s
+    tk, pk = None, pausa_chave(roteiro)
+    if indice_pausa(roteiro) is not None:  # a frase da palavra-chave é a primeira: termina no primeiro . ! ? ou :
+        tk = next((b for ch, b in zip(al['characters'], al['character_end_times_seconds']) if ch in '.!?:'), None)
+    cortes = []
+    for a, b in zip(st, en):
+        if tk is not None and a <= tk + 0.3 and b >= tk:
+            if b - a > pk:
+                cortes.append((a + pk / 2, b - pk / 2))
+        elif b - a > 0.35:
+            cortes.append((a + 0.15, b - 0.15))
     segs = []; t = 0.0
     for a, b in cortes:
         segs.append((t, a)); t = b

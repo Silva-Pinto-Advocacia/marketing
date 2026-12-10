@@ -1,0 +1,344 @@
+{
+ "id": "tcemaranhao_questoes_anulacao_2026-12-10_v2",
+ "titulo": "TCE Maranhão: até 8 questões passíveis de anulação",
+ "data": "2026-12-10",
+ "anuncio_pago": true,
+ "palavra_chave": "TCE Maranhão",
+ "vinheta": false,
+ "tema": {
+  "preset": "padrao",
+  "fundo": "#003366",
+  "primaria": "#003366",
+  "secundaria": "#10679A",
+  "destaque": "#F5D858",
+  "alerta": "#C83232",
+  "legenda": "#F5D858"
+ },
+ "orgao": {
+  "sigla": "TCE Maranhão",
+  "nome": "Tribunal de Contas do Estado do Maranhão",
+  "local": "SÃO LUÍS · MARANHÃO",
+  "brasao": "brasao_tcema.png"
+ },
+ "pronuncia": {
+  "TCE": "tê-cê-é",
+  "22.729": "vinte e dois mil setecentos e vinte e nove"
+ },
+ "fontes": [
+  "Fatos fornecidos pelo escritório (brief de 10/12/2026): até 8 questões passíveis de anulação identificadas (8 no Auditor de Controle Externo, de 2 a 4 nos Analistas, inclusive de Raciocínio Lógico, 1 no Técnico); 22.729 inscritos para 40 vagas; recurso administrativo contra o gabarito preliminar encerrado; gabarito definitivo com o resultado, previsto para 6 de janeiro de 2027.",
+  "Cores e brasão: site oficial tcema.tc.br (brasão: azul #10679A, vermelho #C83232, dourado #F5D858; azul institucional do site #003366)."
+ ],
+ "letreiro": [
+  "TCE Maranhão: até 8 questões passíveis de anulação",
+  "Auditor de Controle Externo: 8 questões",
+  "Analistas: de 2 a 4 questões, inclusive de Raciocínio Lógico",
+  "Técnico: 1 questão",
+  "22.729 inscritos para 40 vagas",
+  "Resultado previsto para 6 de janeiro de 2027"
+ ],
+ "_sobre": "v2 (10/12/2026): regras novas do dono: nunca a sigla da UF (\"MA\"), \"TCE Maranhão\" na fala e na tela, sigla e estado em linhas diferentes, a palavra-chave como frase curta separada da provocação, e nenhum número de questão. Mesmas falas da versão anterior.",
+ "cenas": [
+  {
+   "tipo": "questao_alternativas",
+   "fala": "TCE Maranhão. Estudou anos e vai desistir por causa de uma questão?",
+   "cabecalho": "TCE MARANHÃO · PROVA OBJETIVA",
+   "manchete": [
+    {
+     "tam": 124,
+     "palavras": [
+      {
+       "t": "TCE",
+       "em": "tce",
+       "cor": "ouro"
+      }
+     ]
+    },
+    {
+     "tam": 104,
+     "mt": -6,
+     "palavras": [
+      {
+       "t": "MARANHÃO",
+       "em": "tce",
+       "cor": "ouro"
+      }
+     ]
+    },
+    {
+     "tam": 72,
+     "mt": 16,
+     "palavras": [
+      {
+       "t": "ESTUDOU ANOS",
+       "em": "tce"
+      },
+      {
+       "t": "E",
+       "em": "e"
+      }
+     ]
+    },
+    {
+     "tam": 72,
+     "barra": "sublinha",
+     "palavras": [
+      {
+       "t": "VAI DESISTIR",
+       "em": "vai"
+      }
+     ]
+    },
+    {
+     "tam": 80,
+     "palavras": [
+      {
+       "t": "POR UMA QUESTÃO?",
+       "em": "desistir",
+       "cor": "vermelho",
+       "fx": "escreve"
+      }
+     ]
+    }
+   ],
+   "questao": {
+    "materia": "Raciocínio Lógico"
+   },
+   "marcas": [
+    {
+     "alt": "B",
+     "tipo": "certo",
+     "em": "vai"
+    },
+    {
+     "alt": "D",
+     "tipo": "certo",
+     "em": "desistir+0.25"
+    }
+   ],
+   "carimbo": {
+    "texto": "PASSÍVEL DE ANULAÇÃO?",
+    "em": "causa"
+   }
+  },
+  {
+   "tipo": "cartao_resposta",
+   "fala": "Identificamos até oito questões passíveis de anulação:",
+   "titulo": {
+    "texto": "CARTÃO-RESPOSTA"
+   },
+   "contador": {
+    "valor": 8,
+    "de_em": "identificamos",
+    "em": "oito",
+    "rotulo": "QUESTÕES",
+    "rotulo_em": "questões"
+   },
+   "carimbo": {
+    "texto": "PASSÍVEL DE ANULAÇÃO",
+    "em": "passíveis"
+   },
+   "manchete": [
+    [
+     {
+      "t": "ATÉ 8",
+      "em": "até",
+      "cor": "vermelho",
+      "fx": "escreve"
+     }
+    ]
+   ]
+  },
+  {
+   "tipo": "post_its",
+   "fala": "oito no Auditor de Controle Externo, de duas a quatro nos Analistas, inclusive de Raciocínio Lógico, e uma no Técnico.",
+   "titulo": {
+    "texto": "QUESTÕES POR CARGO"
+   },
+   "notas": [
+    {
+     "numero": "8",
+     "rotulo": "AUDITOR",
+     "etiqueta": "CONTROLE EXTERNO",
+     "em": "oito",
+     "rotulo_em": "auditor",
+     "etiqueta_em": "controle"
+    },
+    {
+     "numero": "2 a 4",
+     "rotulo": "ANALISTAS",
+     "etiqueta": "INCL. RAC. LÓGICO",
+     "em": "duas",
+     "rotulo_em": "analistas",
+     "etiqueta_em": "raciocínio"
+    },
+    {
+     "numero": "1",
+     "rotulo": "TÉCNICO",
+     "etiqueta": "QUESTÃO",
+     "em": "uma",
+     "rotulo_em": "técnico",
+     "etiqueta_em": "técnico"
+    }
+   ]
+  },
+  {
+   "tipo": "ranking_sobe",
+   "fala": "São 22.729 inscritos para 40 vagas. Uma questão decide quem entra.",
+   "titulo": {
+    "texto": "CLASSIFICAÇÃO"
+   },
+   "manchete": [
+    [
+     {
+      "t": "22.729",
+      "em": "22.729",
+      "cor": "ouro",
+      "fx": "bate",
+      "escala": 1.4
+     },
+     {
+      "t": "INSCRITOS",
+      "em": "inscritos"
+     }
+    ],
+    [
+     {
+      "t": "PARA 40 VAGAS",
+      "em": "40",
+      "cor": "vermelho",
+      "fx": "escreve"
+     }
+    ]
+   ],
+   "vagas": {
+    "valor": 40,
+    "rotulo": "linha de corte · 40 vagas"
+   },
+   "de": 44,
+   "para": 37,
+   "sobe_em": "uma",
+   "nota": {
+    "texto": "E se a questão for anulada?",
+    "em": "vagas"
+   }
+  },
+  {
+   "tipo": "prazo_calendario",
+   "fala": "O recurso administrativo contra o gabarito preliminar já fechou. O definitivo sai com o resultado, previsto para 6 de janeiro de 2027.",
+   "chapeu": {
+    "texto": "gabarito preliminar",
+    "em": "recurso"
+   },
+   "data": {
+    "dia": 6,
+    "de": 1,
+    "mes": "JAN",
+    "em": "janeiro",
+    "rotulo": "RESULTADO PREVISTO · 2027"
+   },
+   "manchete": [
+    [
+     {
+      "t": "RECURSO",
+      "em": "recurso"
+     },
+     {
+      "t": "ADMINISTRATIVO",
+      "em": "administrativo"
+     }
+    ],
+    [
+     {
+      "t": "JÁ FECHOU",
+      "em": "já",
+      "cor": "vermelho",
+      "fx": "escreve"
+     }
+    ]
+   ],
+   "rodape": {
+    "frase": [
+     {
+      "barra": "marca",
+      "palavras": [
+       {
+        "t": "O DEFINITIVO SAI",
+        "em": "definitivo"
+       }
+      ]
+     },
+     {
+      "tam": 92,
+      "palavras": [
+       {
+        "t": "COM O RESULTADO",
+        "em": "resultado",
+        "fx": "bate",
+        "escala": 1.4
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tipo": "bilhete_destaque",
+   "fala": "A sua vaga não vai esperar por você.",
+   "risca": false,
+   "fita": "resultado previsto: 6 de janeiro",
+   "antes": [
+    [
+     {
+      "t": "A SUA VAGA",
+      "em": "a"
+     }
+    ]
+   ],
+   "depois": [
+    [
+     {
+      "t": "NÃO VAI ESPERAR",
+      "em": "não"
+     }
+    ],
+    [
+     {
+      "t": "POR VOCÊ",
+      "em": "por",
+      "cor": "vermelho",
+      "escala": 1.5
+     }
+    ]
+   ]
+  },
+  {
+   "tipo": "cartao_final",
+   "fala": "Silva Pinto Advocacia. Analisamos o seu caso individualmente. Chama no WhatsApp agora.",
+   "frase": [
+    [
+     {
+      "t": "ANALISAMOS",
+      "em": "analisamos"
+     },
+     {
+      "t": "O SEU CASO",
+      "em": "seu"
+     }
+    ],
+    [
+     {
+      "t": "INDIVIDUALMENTE",
+      "em": "individualmente",
+      "cor": "ouro",
+      "fx": "bate",
+      "escala": 1.5
+     }
+    ]
+   ],
+   "logo_em": "silva",
+   "linha_em": "advocacia",
+   "botao_em": "chama",
+   "link_em": "whatsapp"
+  }
+ ]
+}

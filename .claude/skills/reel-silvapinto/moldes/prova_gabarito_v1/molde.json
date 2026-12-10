@@ -1,0 +1,47 @@
+{
+  "id": "prova_gabarito_v1",
+  "nome": "Caderno de prova / gabarito (folhas sobre a mesa, caneta de correção, cartão-resposta, carimbo, post-its)",
+  "descricao": "Anúncio narrado no mundo da prova em papel, sem gravação: folhas impressas sobre a mesa do candidato (grão de papel, pilha de folhas, luz de luminária) que deslizam, caem ou viram como página de caderno; questão genérica (número, matéria, linhas cinza) com alternativas que a caneta circula, risca e marca (duas certas = 'duas alternativas corretas'); cartão-resposta com bolhas preenchidas a lápis, questões circuladas e contador escrito à mão ('8 QUESTÕES'); carimbo 'PASSÍVEL DE ANULAÇÃO' (nunca diz que a questão FOI anulada); classificação ilustrativa em que a linha VOCÊ sobe posições acima da linha de corte; post-its com números; calendário de mesa com o dia circulado; bilhete em folha pautada; documento com marca-texto e o número do processo numa ficha; capa do caderno com a logo no cartão final. Letra de mão (Caveat/Kalam, locais em fontes/) com o sans do escritório; o papel continua papel e as cores do órgão (moldes/temas.json) vão nos acentos (caneta, impressão em cor, marca-texto, post-it, capa, mesa). Legenda numa tira de papel presa com fita, a palavra dita com marca-texto; lápis que risca a barra de progresso. Som sintetizado de papel, caneta, lápis e carimbo (perfil 'prova' no som.py).",
+  "tipos_de_cena": [
+    "capa_prova",
+    "questao_alternativas",
+    "cartao_resposta",
+    "ranking_sobe",
+    "post_its",
+    "prazo_calendario",
+    "bilhete_destaque",
+    "pagina_anotada",
+    "duas_folhas",
+    "cartao_final"
+  ],
+  "aceita": {
+    "gancho_carimbo": "capa_prova",
+    "abertura_plantao": "capa_prova",
+    "data_contador": "prazo_calendario",
+    "contagem_regressiva": "prazo_calendario",
+    "manchete_digitada": "prazo_calendario",
+    "cartoes_numeros": "post_its",
+    "painel_numeros": "post_its (com total de QUESTÕES no rótulo: cartao_resposta)",
+    "linha_do_tempo": "post_its",
+    "documento_marcatexto": "pagina_anotada",
+    "pagina_diario_marcatexto": "pagina_anotada",
+    "total_explosao": "bilhete_destaque",
+    "letreiro_destaque": "bilhete_destaque",
+    "comparacao_espera": "duas_folhas",
+    "comparacao": "duas_folhas"
+  },
+  "temas": {"arquivo": "../temas.json", "tons_proprios": "por_molde.prova_gabarito_v1 (caneta, tinta, marca, postit, capa, mesa); sem eles, derivados das cores simples: caneta = alerta (escurecida se clara demais para o papel), tinta = primaria escurecida, marca = destaque, postit = destaque clareado, capa = primaria escurecida, mesa = fundo escurecido"},
+  "exige": {
+    "ultima_cena": "cartao_final",
+    "brasao_do_orgao": true
+  },
+  "formatos": {"9x16": [1080, 1920], "4x5": [1080, 1350]},
+  "fps": 30,
+  "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
+  "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) no alto e na capa do cartão final", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "sigla do concurso numa fita crepe ao lado do brasão; páginas, questões e classificação marcadas 'ilustração' (sem texto de prova real, nome de candidato ou tipo de caderno)"],
+  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do TCE Maranhão da campanha do Maranhão (10/12/2026, versão 2), aprovado.",
+  "adicionado_em": "2026-12-10",
+  "aprovado_em": "2026-12-10",
+  "aprovado_por": "o dono: \"aprova os modelos\" (10/12/2026), depois do vídeo de teste do TCE Maranhão",
+  "exemplo": "exemplo/roteiro.json"
+}

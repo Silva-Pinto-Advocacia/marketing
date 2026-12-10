@@ -38,7 +38,8 @@ Leia antes de começar:
 - `references/moldes.md`: **vídeo narrado / anúncio sem gravação → moldes.** A voz dele (CASIL, ElevenLabs) narra
   um `roteiro.json` e a tela é toda motion graphics, a partir de uma biblioteca de moldes sorteados (o 1º,
   `dados_judiciais_v1`, é o anúncio da PC PR aprovado em 10/12/2026: "uma biblioteca de moldes e sortear
-  aleatoriamente"; o 2º, `plantao_noticia_v1`, plantão de telejornal, aprovado no mesmo dia), nas cores do órgão
+  aleatoriamente"; o 2º, `plantao_noticia_v1`, plantão de telejornal, aprovado no mesmo dia; o 3º, `virada_candidato_v1`, narrativa de cinema, e o 4º,
+  `prova_gabarito_v1`, caderno de prova, também aprovados em 10/12/2026), nas cores do órgão
   (`moldes/temas.json`, comum aos moldes). Um comando: `scripts/narrado/fazer_narrado.py roteiro.json --saida DIR [--previa]`.
 
 ## Quando o dono gera o clone no app do HeyGen (09/10/2026)
