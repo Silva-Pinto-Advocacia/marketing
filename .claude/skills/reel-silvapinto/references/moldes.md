@@ -198,6 +198,16 @@ início". Vale para todo anúncio pago, nos dois moldes e nos que vierem.
   deslocamento, como `"heteroidentificação+0.4"`, fica como está); e o `plantao_noticia_v1` sai sem a vinheta em tela
   cheia (`vinheta` false). Ponha a palavra-chave na 1ª linha do `titulo`/`manchete` da 1ª cena e ancore nela as
   linhas que devem estar na tela desde o início.
+- **Concurso pelo nome do estado, nunca a sigla da UF** (o dono, 10/12/2026: "temos que parar de falar PMMA e falar
+  PM Maranhão. E assim com todos os outros concursos."): na fala e na tela, "CBM Maranhão", "TCE Maranhão", nunca
+  "CBM MA" nem "TCE-MA"; a sigla do órgão é dita letra a letra (`pronuncia`: `{"CBM": "cê-bê-ême"}`,
+  `{"TCE": "tê-cê-é"}`) e o estado por extenso. As siglas do Rio em ERJ continuam como estão.
+- **Palavra-chave em frase própria, com pausa** (o dono, 10/12/2026: na mesma frase da provocação "está dando uma
+  fonética muito ruim"): a fala começa com a palavra-chave e um ponto, e a provocação vem depois:
+  `"fala": "TCE Maranhão. Estudou anos e vai desistir por causa de uma questão?"`. O comando põe um
+  `<break>` do ElevenLabs depois do ponto e o corte de silêncios mantém essa pausa (`pausa_palavra_chave`, padrão
+  0,5 s; `0` tira). **Na tela, sigla e estado em linhas diferentes** ("TCE" / "MARANHÃO"; "está muito junto"), as
+  duas ancoradas na 1ª palavra.
 - **Provocações do banco.** Todo anúncio pago leva uma provocação de **abertura** e uma **antes do convite final**,
   sorteadas do banco de provocações do segundo cérebro (repositório `Silva-Pinto-Advocacia/segundo-cerebro`,
   `banco/provocacoes.md`): sorteio aleatório (ninguém escolhe a dedo), sem repetir as usadas nos últimos 5 anúncios
@@ -384,7 +394,8 @@ só faça o merge dele depois da aprovação do dono.
 
 **Origem (10/12/2026).** O dono: "Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo
 público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo." Teste: o anúncio do
-TCE-MA da campanha do Maranhão, com a mesma narração (`exemplo/roteiro.json`).
+TCE Maranhão da campanha do Maranhão (`exemplo/roteiro.json`, versão 2 com as regras de 10/12/2026: "TCE" /
+"MARANHÃO" em linhas separadas, palavra-chave em frase própria, sem número de questão).
 
 Look de **caderno de prova / gabarito**: folhas de papel (grão, pilha de folhas) sobre a mesa do candidato nas cores do
 órgão, que deslizam, caem ou viram como página de caderno; caneta de correção (círculos, vistos, xis, sublinhado),
@@ -392,13 +403,14 @@ carimbo, marca-texto, post-its, letra de mão (Caveat/Kalam, locais em `moldes/p
 sigla do concurso numa fita crepe ao lado do brasão; legenda numa tira de papel com a palavra dita no marca-texto; lápis
 que risca a barra de progresso; capa do caderno com a logo no cartão final. Som `perfil: prova` no `som.py` (papel,
 caneta, lápis, carimbo, sintetizados).
-Limites: questão **genérica** (número, "matéria: ECA", linhas cinza, nunca texto de prova real nem tipo de caderno);
+Limites: questão **genérica** (só "QUESTÃO" e "matéria: ECA", linhas cinza; **nunca o número da questão**, regra do
+dono de 10/12/2026, nem texto de prova real nem tipo de caderno);
 classificação e páginas marcadas "ilustração", sem nomes; carimbo "PASSÍVEL DE ANULAÇÃO" (ou com "?"), **nunca** "ANULADA".
 
 | tipo | campos | uso |
 |---|---|---|
 | `capa_prova` | `cabecalho`, `rotulo_orgao`, `manchete`, `selo` {texto, em} (post-it), `carimbo` {texto, em} | abertura: cabeçalho do caderno com brasão e sigla, a pergunta |
-| `questao_alternativas` | `cabecalho`, `manchete`, `questao` {numero, materia}, `alternativas` (2 a 5), `marcas` [{alt, tipo: circulo\|x\|certo, em}] (ou `corretas` ["B","D"]), `carimbo`, `nota` | a questão com duas alternativas marcadas certas e o carimbo; serve de abertura com a palavra-chave na `manchete` |
+| `questao_alternativas` | `cabecalho`, `manchete`, `questao` {materia} (sem número), `alternativas` (2 a 5), `marcas` [{alt, tipo: circulo\|x\|certo, em}] (ou `corretas` ["B","D"]), `carimbo`, `nota` | a questão com duas alternativas marcadas certas e o carimbo; serve de abertura com a palavra-chave na `manchete` (com 5 linhas ou mais, a manchete ganha mais altura e a questão fica mais compacta) |
 | `cartao_resposta` | `titulo`, `contador` {valor, de_em, em, rotulo, rotulo_em}, `marcadas`, `carimbo`, `notas` (até 3: {numero, rotulo, etiqueta, em, rotulo_em, etiqueta_em}), `manchete` | bolhas a lápis, questões circuladas, "8 QUESTÕES" à mão |
 | `ranking_sobe` | `titulo`, `manchete`, `vagas` {valor, rotulo}, `de`, `para`, `sobe_em`, `sobe_dur`, `nota`, `rotulo_voce` | classificação ilustrativa: VOCÊ sobe de `de` para `para` e passa a linha de corte |
 | `post_its` | `titulo`, `manchete`, `total` {valor, de_em, em, rotulo, rotulo_em}, `notas` (1 a 3) | números em post-its; total à mão e circulado |

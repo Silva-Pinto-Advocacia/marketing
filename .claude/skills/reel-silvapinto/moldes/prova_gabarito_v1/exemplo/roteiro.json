@@ -1,9 +1,9 @@
 {
- "id": "tcema_questoes_anulacao_2026-12-10_gabarito",
- "titulo": "TCE-MA: até 8 questões passíveis de anulação",
+ "id": "tcemaranhao_questoes_anulacao_2026-12-10_v2",
+ "titulo": "TCE Maranhão: até 8 questões passíveis de anulação",
  "data": "2026-12-10",
  "anuncio_pago": true,
- "palavra_chave": "TCE-MA",
+ "palavra_chave": "TCE Maranhão",
  "vinheta": false,
  "tema": {
   "preset": "padrao",
@@ -15,13 +15,13 @@
   "legenda": "#F5D858"
  },
  "orgao": {
-  "sigla": "TCE-MA",
+  "sigla": "TCE Maranhão",
   "nome": "Tribunal de Contas do Estado do Maranhão",
-  "local": "SÃO LUÍS · MA",
+  "local": "SÃO LUÍS · MARANHÃO",
   "brasao": "brasao_tcema.png"
  },
  "pronuncia": {
-  "TCE-MA": "tê-cê-é Maranhão",
+  "TCE": "tê-cê-é",
   "22.729": "vinte e dois mil setecentos e vinte e nove"
  },
  "fontes": [
@@ -29,36 +29,48 @@
   "Cores e brasão: site oficial tcema.tc.br (brasão: azul #10679A, vermelho #C83232, dourado #F5D858; azul institucional do site #003366)."
  ],
  "letreiro": [
-  "TCE-MA: até 8 questões passíveis de anulação",
+  "TCE Maranhão: até 8 questões passíveis de anulação",
   "Auditor de Controle Externo: 8 questões",
   "Analistas: de 2 a 4 questões, inclusive de Raciocínio Lógico",
   "Técnico: 1 questão",
   "22.729 inscritos para 40 vagas",
   "Resultado previsto para 6 de janeiro de 2027"
  ],
- "_sobre": "Mesmo roteiro (mesmas falas e narração) do anúncio TCE-MA da campanha do Maranhão, com as cenas próprias do molde prova_gabarito_v1.",
+ "_sobre": "v2 (10/12/2026): regras novas do dono: nunca a sigla da UF (\"MA\"), \"TCE Maranhão\" na fala e na tela, sigla e estado em linhas diferentes, a palavra-chave como frase curta separada da provocação, e nenhum número de questão. Mesmas falas da versão anterior.",
  "cenas": [
   {
    "tipo": "questao_alternativas",
-   "fala": "TCE-MA: estudou anos e vai desistir por causa de uma questão?",
-   "cabecalho": "TCE-MA · PROVA OBJETIVA",
+   "fala": "TCE Maranhão. Estudou anos e vai desistir por causa de uma questão?",
+   "cabecalho": "TCE MARANHÃO · PROVA OBJETIVA",
    "manchete": [
     {
-     "tam": 150,
+     "tam": 124,
      "palavras": [
       {
-       "t": "TCE-MA:",
-       "em": "tce-ma",
+       "t": "TCE",
+       "em": "tce",
        "cor": "ouro"
       }
      ]
     },
     {
-     "tam": 96,
+     "tam": 104,
+     "mt": -6,
+     "palavras": [
+      {
+       "t": "MARANHÃO",
+       "em": "tce",
+       "cor": "ouro"
+      }
+     ]
+    },
+    {
+     "tam": 72,
+     "mt": 16,
      "palavras": [
       {
        "t": "ESTUDOU ANOS",
-       "em": "tce-ma"
+       "em": "tce"
       },
       {
        "t": "E",
@@ -67,7 +79,7 @@
      ]
     },
     {
-     "tam": 96,
+     "tam": 72,
      "barra": "sublinha",
      "palavras": [
       {
@@ -77,11 +89,11 @@
      ]
     },
     {
-     "tam": 108,
+     "tam": 80,
      "palavras": [
       {
        "t": "POR UMA QUESTÃO?",
-       "em": "uma",
+       "em": "desistir",
        "cor": "vermelho",
        "fx": "escreve"
       }
@@ -89,24 +101,23 @@
     }
    ],
    "questao": {
-    "numero": "37",
     "materia": "Raciocínio Lógico"
    },
    "marcas": [
     {
      "alt": "B",
      "tipo": "certo",
-     "em": "desistir"
+     "em": "vai"
     },
     {
      "alt": "D",
      "tipo": "certo",
-     "em": "causa"
+     "em": "desistir+0.25"
     }
    ],
    "carimbo": {
     "texto": "PASSÍVEL DE ANULAÇÃO?",
-    "em": "questão"
+    "em": "causa"
    }
   },
   {

@@ -80,7 +80,7 @@ svg.pen path{fill:none;stroke:var(--pen);stroke-linecap:round;stroke-linejoin:ro
 /* calendário de mesa */
 .cal{background:#fff;box-shadow:0 26px 50px rgba(0,0,0,.4);overflow:hidden;border-radius:10px}
 .cal .ct{position:absolute;left:0;top:0;width:100%;height:96px;background:var(--tinta);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Manrope';font-weight:800;font-size:54px;letter-spacing:.14em;padding-top:4px}
-.cal .ring{position:absolute;top:-14px;width:26px;height:44px;border-radius:13px;background:linear-gradient(90deg,#8d9199,#e5e7ea,#7c8088);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.ring{position:absolute;top:-14px;width:26px;height:44px;border-radius:13px;background:linear-gradient(90deg,#8d9199,#e5e7ea,#7c8088);box-shadow:0 2px 4px rgba(0,0,0,.4)}
 .cal .cd{position:absolute;left:0;top:96px;width:100%;bottom:60px;display:flex;align-items:center;justify-content:center;font-family:'Manrope';font-weight:800;font-size:230px;color:var(--ink);letter-spacing:-.03em}
 .cal .cs{position:absolute;left:0;bottom:16px;width:100%;text-align:center;font-family:'JetBrains Mono';font-weight:500;font-size:22px;letter-spacing:.12em;color:#555;text-transform:uppercase;white-space:nowrap}
 /* bilhete (folha de caderno pautada) */
@@ -361,19 +361,23 @@ TIPOS.capa_prova=(k,c)=>{
   return t=>{if(selo)cola(selo,t,tse,4);if(stamp)carimbar(stamp,t,tcb,-11)}}};
 };
 
-// 2. questao_alternativas: a questão impressa (genérica: número, matéria, linhas cinza) e as alternativas; a caneta circula,
+// 2. questao_alternativas: a questão impressa (genérica: só "QUESTÃO" e a matéria, linhas cinza; nunca o número da questão,
+//    regra do dono de 10/12/2026: o vídeo não cita número de questão) e as alternativas; a caneta circula,
 //    risca e marca (duas certas = "duas alternativas corretas"); carimbo opcional ("PASSÍVEL DE ANULAÇÃO"); post-it opcional
 TIPOS.questao_alternativas=(k,c)=>{
  const q=c.questao||{},nAlt=Math.max(2,Math.min(5,c.alternativas||5)),letras='ABCDE'.slice(0,nAlt).split('');
  const f=frase(k,c.manchete,[{tam:104},{tam:116,mt:6}],{maxW:900});
- const top=c.manchete?500:90,gap=c.manchete?64:100,nl=c.manchete?2:3,a0=c.manchete?140:190;const rd=rng(41+k);
+ // manchete de 5+ linhas (palavra-chave em duas linhas, "TCE" / "MARANHÃO", e a pergunta): mais altura para ela e a
+ // questão mais compacta embaixo, para a palavra-chave não encolher
+ const alta=c.manchete&&linhasDe(c.manchete).length>=5,mh=c.manchete?(alta?470:400):0;
+ const top=c.manchete?mh+100:90,gap=c.manchete?(alta?52:64):100,nl=c.manchete?2:3,a0=c.manchete?(alta?120:140):190;const rd=rng(41+k);
  const alts=letras.map((L2,i)=>{const w1=380+rd()*360,w2=i%2?0:180+rd()*260;return `<div class="alt" style="top:${top+a0+i*gap}px">
    <div class="lt" data-r="lt${L2}">${L2}</div><div class="pl" data-r="ab${L2}" style="left:84px;top:18px;width:${w1}px"></div>${w2?`<div class="pl" style="left:84px;top:44px;width:${w2}px"></div>`:''}</div>`}).join('');
  const html=`${folhaAbre()}
    <div class="cab"><span class="mono">${esc(String(c.cabecalho||(ORG.sigla?ORG.sigla+' · PROVA OBJETIVA':'PROVA OBJETIVA')).toUpperCase())}</span><span class="mono" style="font-size:18px;opacity:.75">ilustração</span></div>
-   ${c.manchete?`<div class="abs" data-fith="400" style="left:50px;top:84px;width:900px">${f.html}</div>`:''}
+   ${c.manchete?`<div class="abs" data-fith="${mh}" style="left:50px;top:84px;width:900px">${f.html}</div>`:''}
    <div class="abs" style="left:50px;top:${top}px;width:900px;height:${a0+nAlt*gap}px" data-r="blk">
-    <div class="abs" style="left:0;top:0;display:flex;align-items:center;gap:22px"><div class="qn">QUESTÃO ${esc(q.numero??'37')}</div><div class="mono" style="font-size:24px;color:#555">matéria: ${esc(q.materia||'conhecimentos específicos')}</div></div>
+    <div class="abs" style="left:0;top:0;display:flex;align-items:center;gap:22px"><div class="qn">QUESTÃO</div><div class="mono" style="font-size:24px;color:#555">matéria: ${esc(q.materia||'conhecimentos específicos')}</div></div>
     ${[880,840,520].slice(0,nl).map((w,i)=>`<div class="pl" style="left:0;top:${80+i*28}px;width:${w}px"></div>`).join('')}
    </div>
    <div class="abs" style="left:50px;top:0;width:900px;height:988px">${alts}</div>
@@ -531,8 +535,8 @@ TIPOS.prazo_calendario=(k,c)=>{
   </div>
   ${dt?`<div class="abs" data-r="cal" style="left:90px;top:44px;width:400px;height:430px">
     <div class="abs cal" style="left:0;top:0;width:400px;height:430px"><div class="ct">${esc(mes)}</div>
-     <div class="cd" data-r="cdia">${esc(dt.dia)}</div><div class="cs">${esc(dt.rotulo||'')}</div></div>
-    <div class="abs cal" data-r="flip" style="left:0;top:0;width:400px;height:430px;transform-origin:50% 0"><div class="ct">${esc(mes)}</div><div class="cd" data-r="fdia"></div></div>
+     <div class="cd" data-r="cdia">${esc(dt.dia)}</div><div class="cs" data-r="cs">${esc(dt.rotulo||'')}</div></div>
+    <div class="abs cal" data-r="flip" style="left:0;top:0;width:400px;height:430px;transform-origin:50% 0;backface-visibility:hidden"><div class="ct">${esc(mes)}</div><div class="cd" data-r="fdia"></div></div>
     <div class="ring" style="left:90px"></div><div class="ring" style="left:284px"></div>
     ${SVGP('cpen',400,430)}</div>`:''}
   ${ch?`<div class="abs fita" data-r="chap" style="left:${dt?540:70}px;top:${dt?70:40}px;height:76px;padding:0 30px;transform:rotate(-2deg)"><span class="mao" data-fit="400" style="font-size:62px;color:${INK}">${esc(ch.texto||ch)}</span></div>`:''}
@@ -542,7 +546,7 @@ TIPOS.prazo_calendario=(k,c)=>{
  return {html,ws:[...f1.ws,...f2.ws],post(g,scn){
   const t0=B[k],fs=[];
   if(ch){const el=g('chap'),a=A(k,ch.em,t0+.1);fs.push(t=>cola(el,t,a,-2))}
-  if(dt){const cal=g('cal'),flip=g('flip'),fd=g('fdia'),cp=g('cpen');const tl=A(k,dt.em,t0+.9);
+  if(dt){const cal=g('cal'),flip=g('flip'),fd=g('fdia'),cp=g('cpen'),cs=g('cs');const tl=A(k,dt.em,t0+.9);
    const dia=parseInt(dt.dia,10);const de=dt.de!=null?+dt.de:(isNaN(dia)?0:Math.max(1,dia-5));const nf=isNaN(dia)?0:Math.max(0,Math.min(8,dia-de));
    const ta=Math.min(tl-.25,t0+.35);for(let i=0;i<nf;i++)TICKS.push({t:lerp(ta,tl-.05,i/Math.max(1,nf)),g:.05,tipo:'folha'});
    const cc=pen(cp,circPath(200,248,140,112,k+11),tl+.08,{dur:.42,w:9});imp({t:tl+.1,forte:0});
@@ -551,8 +555,8 @@ TIPOS.prazo_calendario=(k,c)=>{
    fs.push(t=>{const pc=P(t,t0-.05,.35);st(cal,{y:(1-eOB(pc))*-60,o:cl(pc*4),r:-2});
     // folhas do calendário virando até o dia
     if(nf&&t<tl){const u=cl((t-ta)/Math.max(.1,tl-ta))*nf;const i=Math.floor(u),fr=u-i;flip.style.display='block';fd.textContent=String(de+i);
-     flip.style.transform=`perspective(1200px) rotateX(${(eIC(fr)*-110).toFixed(1)}deg)`;g('cdia').textContent=String(de+i+1)}
-    else{flip.style.display='none';g('cdia').textContent=limpa(dt.dia)}
+     flip.style.transform=`perspective(1200px) rotateX(${(eIC(fr)*-110).toFixed(1)}deg)`;g('cdia').textContent=String(de+i+1);cs.style.opacity=0}
+    else{flip.style.display='none';g('cdia').textContent=limpa(dt.dia);cs.style.opacity=1}
     penAnim(cc,t);if(xs)penAnim(xs,t)})}
   if(ct){const v=parseInt(limpa(ct.valor),10),to=A(k,ct.em),tr=A(k,ct.rotulo_em,to+.25),num=g('cnum'),lab=g('crot');imp({t:to,forte:1});
    fs.push(t=>{const q=P(t,to-.5,.5);num.textContent=isNaN(v)?limpa(ct.valor):String(Math.round(eOC(q)*v));st(num,{s:1+.16*(1-eOC(P(t,to,.35)))*(t>=to?1:0),o:cl(P(t,to-.7,.2))});
@@ -694,7 +698,7 @@ function ajustar(){ // encolhe o que não cabe (largura: data-fit; altura de um 
  document.querySelectorAll('[data-fit]').forEach(el=>{const max=+el.dataset.fit;const r=document.createRange();r.selectNodeContents(el);
   const w=r.getBoundingClientRect().width/L.s;if(w>max){const f=max/w;const fs=parseFloat(getComputedStyle(el).fontSize);el.style.fontSize=(fs*f)+'px';
    el.querySelectorAll('[style*="font-size"]').forEach(x=>{x.style.fontSize=(parseFloat(x.style.fontSize)*f)+'px'})}});
- document.querySelectorAll('[data-fith]').forEach(el=>{const max=+el.dataset.fith,h=el.scrollHeight;if(h>max){el.style.transformOrigin='50% 0';el.style.transform=`scale(${max/h})`}});
+ document.querySelectorAll('[data-fith]').forEach(el=>{const max=+el.dataset.fith,h=el.scrollHeight;if(h>max){const al=(el.querySelector('.ln')||{style:{}}).style.textAlign;el.style.transformOrigin=al==='center'?'50% 0':al==='right'?'100% 0':'0 0';el.style.transform=`scale(${max/h})`}});
  const fi=$('topfita');fi.style.left=(W/L.ts-34-($('topbr').style.display==='none'?0:$('topbr').offsetWidth+24)-fi.offsetWidth)+'px';
 }
 function finalizar(built){
