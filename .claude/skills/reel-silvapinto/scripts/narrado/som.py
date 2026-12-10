@@ -35,6 +35,8 @@ def gerar_sfx(ev, saida):
         return _sfx_plantao(ev, saida)
     if ev.get('perfil') == 'virada':
         return _sfx_virada(ev, saida)
+    if ev.get('perfil') == 'prova':
+        return _sfx_prova(ev, saida)
     dur = ev['dur'] + 0.3
     n_total = int(dur * SR)
     out = np.zeros(n_total)
@@ -288,6 +290,107 @@ def _sfx_virada(ev, saida):
             add(boom(36, 2.0) * 0.2, max(0.0, s['t'] + 0.02)); add(cauda(2.6, 400) * 0.03, s['t'] + 0.02)
         else:
             add(pad((110.0, 220.0, 277.18, 329.63, 493.88), 3.4, 0.35) * 0.08, s['t'])
+    _grava(out, saida)
+
+
+def _sfx_prova(ev, saida):
+    """Som de prova em papel (molde prova_gabarito_v1), todo sintetizado: folha que desliza, página que vira ou folha
+    que cai na troca de cena (ev['papel']), caneta riscando (ticks 'caneta', com duração d), lápis nas bolhas ('lapis'),
+    folhinha do calendário ('folha'), carimbo seco nos impactos fortes, toque leve de post-it nos fracos e duas notas
+    suaves de madeira no cartão final (ev['final'])."""
+    n_total = int((ev['dur'] + 0.6) * SR)
+    out = np.zeros(n_total)
+    rng = np.random.default_rng(23)
+
+    def add(sig, t):
+        i = int(t * SR)
+        if i < 0:
+            sig = sig[-i:]; i = 0
+        n = min(len(sig), n_total - i)
+        if n > 0:
+            out[i:i + n] += sig[:n]
+
+    def norm(y):
+        return y / (np.abs(y).max() + 1e-9)
+
+    def hp(x, a):
+        return x - _lp(x, a)
+
+    def ruido(d):
+        return rng.standard_normal(int(d * SR))
+
+    def farfalho(d=.42, brilho=.35, grao=90):
+        """papel: ruído claro com envelope de "grãos" (amassado) que sobe e desce"""
+        n = int(d * SR); t = np.arange(n) / SR
+        x = hp(ruido(d), brilho)
+        g = np.clip(rng.standard_normal(int(d * grao) + 2), 0, None)
+        gr = np.interp(t, np.linspace(0, d, len(g)), g) ** 1.5
+        env = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.2
+        return norm(x * (0.35 + gr) * env)
+
+    def baque(f=62, d=.35, dec=18):
+        n = int(d * SR); t = np.arange(n) / SR
+        return np.sin(2 * np.pi * (f + 40 * np.exp(-t * 40)) * t) * np.exp(-t * dec)
+
+    def carimbo():
+        d = .5; n = int(d * SR); t = np.arange(n) / SR
+        knock = _lp(ruido(d), 0.12) * np.exp(-t * 55)
+        slap = np.zeros(n); f = farfalho(.1, .5); slap[:len(f)] = f * np.exp(-np.arange(len(f)) / SR * 30)
+        return norm(baque(70, d, 14) + norm(knock) * .7 + slap * .35)
+
+    def toque():
+        d = .12; n = int(d * SR); t = np.arange(n) / SR
+        return norm(_lp(ruido(d), 0.25) * np.exp(-t * 70) + .4 * baque(140, d, 45))
+
+    def caneta(d):
+        d = max(.08, min(d, 1.6)); n = int(d * SR); t = np.arange(n) / SR
+        x = hp(_lp(ruido(d), 0.55), 0.18)
+        ritmo = 0.45 + 0.55 * np.abs(np.sin(2 * np.pi * (9 + 4 * rng.random()) * t + rng.random() * 3))
+        env = np.minimum(1, t / .02) * np.minimum(1, (d - t) / .04)
+        return norm(x * ritmo * env)
+
+    def madeira(f, d=.9):
+        n = int(d * SR); t = np.arange(n) / SR
+        return (np.sin(2 * np.pi * f * t) + .3 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 18)) * np.exp(-t * 5.5)
+
+    desliza = farfalho(.5, .3)
+    vira = farfalho(.55, .4, 140)
+    cai = farfalho(.22, .4)
+    lapis = [caneta(.06) for _ in range(3)]
+    folha = [farfalho(.09, .45, 200) for _ in range(2)]
+    stamp = carimbo(); tq = toque()
+    penc = {}
+
+    for j, p in enumerate(ev.get('papel') or [{'t': b, 'tipo': 'desliza'} for b in ev['B']]):
+        tp, t0 = p.get('tipo'), p['t']
+        if tp == 'pagina':
+            add(vira * .13, t0 - .25); add(baque(90, .2, 30) * .06, t0 + .2)
+        elif tp == 'cai':
+            add(cai * .10, t0 - .05); add(baque(80, .25, 25) * .10, t0 + .1)
+        else:
+            add(desliza * .11, t0 - .3)
+    for im in ev['imp']:
+        if im['forte']:
+            add(stamp * .34, im['t'] - .005)
+        else:
+            add(tq * .10, im['t'])
+    for i, tk in enumerate(ev.get('ticks', [])):
+        tp = tk.get('tipo')
+        if tp == 'caneta':
+            d = round(tk.get('d', .3), 2)
+            if d not in penc:
+                penc[d] = caneta(d)
+            add(penc[d] * tk['g'] * 1.1, tk['t'])
+        elif tp == 'lapis':
+            add(lapis[i % 3] * tk['g'] * 1.3, tk['t'])
+        elif tp == 'folha':
+            add(folha[i % 2] * tk['g'] * 1.4, tk['t'])
+        else:
+            n = int(.08 * SR); t = np.arange(n) / SR
+            add(np.sin(2 * np.pi * 1800 * t) * np.exp(-t * 70) * tk['g'], tk['t'])
+    if ev.get('final') is not None:
+        for j, f in enumerate((523.25, 783.99)):
+            add(madeira(f) * .06, ev['final'] + j * .16)
     _grava(out, saida)
 
 

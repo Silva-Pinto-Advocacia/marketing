@@ -379,3 +379,43 @@ só faça o merge dele depois da aprovação do dono.
 |---|---|---|---|
 | `plantao_noticia_v1` | 10/12/2026 ("sim", depois do vídeo de teste da PMERJ) | plantão de telejornal nas cores do órgão: vinheta URGENTE, selo URGENTE, letreiro, tarjas digitadas, placas, painéis, página com marca-texto, faixa de destaque, tela dividida; som de telejornal sintetizado (`perfil: plantao` no `som.py`) | os 7 tipos próprios + os 8 genéricos por `aceita` |
 | `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo"); temas por órgão em 10/12/2026 | nas cores do órgão (`temas.json`; original = PC PR: azul-noite com grade e partículas douradas, carimbo vermelho), carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |
+
+### `prova_gabarito_v1` (em teste: `aprovado_em` null até o dono ver o teste)
+
+**Origem (10/12/2026).** O dono: "Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo
+público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo." Teste: o anúncio do
+TCE-MA da campanha do Maranhão, com a mesma narração (`exemplo/roteiro.json`).
+
+Look de **caderno de prova / gabarito**: folhas de papel (grão, pilha de folhas) sobre a mesa do candidato nas cores do
+órgão, que deslizam, caem ou viram como página de caderno; caneta de correção (círculos, vistos, xis, sublinhado),
+carimbo, marca-texto, post-its, letra de mão (Caveat/Kalam, locais em `moldes/prova_gabarito_v1/fontes/`) com o Manrope;
+sigla do concurso numa fita crepe ao lado do brasão; legenda numa tira de papel com a palavra dita no marca-texto; lápis
+que risca a barra de progresso; capa do caderno com a logo no cartão final. Som `perfil: prova` no `som.py` (papel,
+caneta, lápis, carimbo, sintetizados).
+Limites: questão **genérica** (número, "matéria: ECA", linhas cinza, nunca texto de prova real nem tipo de caderno);
+classificação e páginas marcadas "ilustração", sem nomes; carimbo "PASSÍVEL DE ANULAÇÃO" (ou com "?"), **nunca** "ANULADA".
+
+| tipo | campos | uso |
+|---|---|---|
+| `capa_prova` | `cabecalho`, `rotulo_orgao`, `manchete`, `selo` {texto, em} (post-it), `carimbo` {texto, em} | abertura: cabeçalho do caderno com brasão e sigla, a pergunta |
+| `questao_alternativas` | `cabecalho`, `manchete`, `questao` {numero, materia}, `alternativas` (2 a 5), `marcas` [{alt, tipo: circulo\|x\|certo, em}] (ou `corretas` ["B","D"]), `carimbo`, `nota` | a questão com duas alternativas marcadas certas e o carimbo; serve de abertura com a palavra-chave na `manchete` |
+| `cartao_resposta` | `titulo`, `contador` {valor, de_em, em, rotulo, rotulo_em}, `marcadas`, `carimbo`, `notas` (até 3: {numero, rotulo, etiqueta, em, rotulo_em, etiqueta_em}), `manchete` | bolhas a lápis, questões circuladas, "8 QUESTÕES" à mão |
+| `ranking_sobe` | `titulo`, `manchete`, `vagas` {valor, rotulo}, `de`, `para`, `sobe_em`, `sobe_dur`, `nota`, `rotulo_voce` | classificação ilustrativa: VOCÊ sobe de `de` para `para` e passa a linha de corte |
+| `post_its` | `titulo`, `manchete`, `total` {valor, de_em, em, rotulo, rotulo_em}, `notas` (1 a 3) | números em post-its; total à mão e circulado |
+| `prazo_calendario` | `chapeu` {texto, em}, `data` {dia, de, mes, em, rotulo}, `risca_em`, `contador`, `manchete`, `rodape` {frase} | calendário de mesa que vira até o dia, circulado |
+| `bilhete_destaque` | `antes`, `risca_em`, `risca` (false = não risca), `depois` (escrita à mão), `numero` {valor, de_em, em, rotulo}, `fita` | a frase forte em folha pautada |
+| `pagina_anotada` | `pagina` {titulo, subtitulo, marcas [{em, linha, nota}], texto, marca, processo, processo_rotulo, processo_alerta, processo_fonte}, `frase` | documento com marca-texto e notas à caneta; `processo` grande numa ficha com clipe (ver "Número do processo") |
+| `duas_folhas` | `manchete`, `divide_em`, `esquerda` {titulo, em, para_em, rotulo}, `direita` {titulo, em, titulo_em, rotulo}, `ou` | parado (cinza, ampulheta, riscado) x agora (vistos) |
+| `cartao_final` | `frase`, `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último** |
+
+`entrada`: `desliza`, `pagina` ou `cai`. Linhas de frase: `barra` `marca` (marca-texto) ou `sublinha` (caneta); as barras
+dos outros moldes viram uma delas (`vermelha`/`primaria` = sublinha, `destaque`/`amarela`/`preta` = marca, `branca` = nada).
+`fx: "escreve"` (ou `digita`) = escrito à mão, com som de caneta; `sobe`, `bate`, `alarme` como nos outros.
+**Aceita** todos os tipos genéricos dos outros dois: `gancho_carimbo`/`abertura_plantao` -> `capa_prova`; `data_contador`,
+`contagem_regressiva`, `manchete_digitada` -> `prazo_calendario`; `cartoes_numeros`, `linha_do_tempo` -> `post_its`;
+`painel_numeros` -> `post_its` (ou `cartao_resposta` quando o rótulo do total tem "QUESTÕES"); `documento_marcatexto`,
+`pagina_diario_marcatexto` -> `pagina_anotada`; `total_explosao`, `letreiro_destaque` -> `bilhete_destaque` (a faixa
+"PLANTÃO" não entra); `comparacao_espera`, `comparacao` -> `duas_folhas`.
+**Cores**: `por_molde.prova_gabarito_v1` = `caneta`, `tinta`, `marca`, `postit`, `capa`, `mesa`; sem eles, derivados das
+cores simples (caneta = `alerta`, escurecida se clara demais para o papel; tinta = `primaria` escurecida; marca =
+`destaque`; postit = `destaque` clareado; capa = `primaria` escurecida; mesa = `fundo` escurecido). O papel não muda de cor.
