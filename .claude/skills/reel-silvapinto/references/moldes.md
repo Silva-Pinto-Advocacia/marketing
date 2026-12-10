@@ -22,7 +22,8 @@ valendo quando ele quiser aparecer.
 
 ```
 moldes/
-  temas.json                   # cores por órgão (PMERJ, PCPR, PCERJ, CBMERJ, TJRJ, padrao), comuns a todos os moldes
+  temas.json                   # cores por órgão (PMERJ, PCPR, PCERJ, CBMERJ, TJRJ, PRF, PF, padrao), comuns a todos os moldes
+  plantao_noticia_v1/          # segundo molde: plantão de telejornal (aprovado em 10/12/2026)
   dados_judiciais_v1/          # um molde = uma pasta
     molde.json                 # manifesto: id, nome, descrição, tipos_de_cena, formatos, aprovado_em...
     index.html                 # a composição (HTML/CSS/JS), toda guiada pelo roteiro
@@ -90,6 +91,39 @@ Toda cena aceita `entrada` (`zoom`, `whip`, `whipUp`, `glitch`) e `vermelho` (0 
 fundo, que é a cor `secundaria` do tema: vermelho na PC PR, azul royal na PMERJ).
 O exemplo completo, com todos os campos, é `moldes/dados_judiciais_v1/exemplo/roteiro.json`.
 
+### Tipos de cena do `plantao_noticia_v1`
+
+Look de plantão de telejornal: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE
+piscando), selo fixo "URGENTE · PLANTÃO" (o dono trocou o "AO VIVO" por "URGENTE" em 10/12/2026: o vídeo não é ao vivo) com relógio e a data, letreiro embaixo com os itens do dia e "ÚLTIMA HORA"
+piscando, estúdio com grade em perspectiva e riscos de luz, transições em faixa diagonal ou persiana. Nenhuma marca
+de emissora: o nome é do escritório ("PLANTÃO · SILVA PINTO"); a página de jornal leva "ilustração" e linhas genéricas.
+
+Campos da raiz que ele usa (o outro molde ignora): `data` (`"2026-12-10"`, vai para o selo, a vinheta e a página),
+`letreiro` (lista de frases curtas do dia, com os números oficiais) e `tema` (cores, abaixo). `orgao.local` é opcional
+(aparece com um alfinete no cartão do órgão).
+
+| tipo | campos | uso |
+|---|---|---|
+| `abertura_plantao` | `banner` {texto}, `manchete` (linhas em tarjas, digitadas), `selo` {texto, em}, `cartao_em` | cartão do órgão (brasão, sigla, nome, local) e a pergunta da dor |
+| `manchete_digitada` | `chapeu` {texto, em}, `data` {dia, mes, em, rotulo}, `contador` {valor, em, rotulo, rotulo_em}, `manchete`, `rodape` {frase} | data em placas (split-flap), contador e manchete datilografada |
+| `painel_numeros` | `titulo` {texto}, `total` {valor, em, de_em, rotulo, rotulo_em}, `manchete`, `paineis` (1 a 3) [{numero, rotulo, etiqueta, em, rotulo_em, etiqueta_em}] | painéis de notícia com número, régua e etiqueta |
+| `pagina_diario_marcatexto` | `pagina` {titulo, subtitulo, selo, marcas [{em, linha, nota}]}, `frase` | página de jornal (ilustração) que rola e aproxima, marca-texto e nota em cada marca |
+| `letreiro_destaque` | `antes` (frase riscada), `risca_em`, `faixa` {texto}, `depois`, `numero` {valor, de_em, em, rotulo} | "a banca disse não / a Justiça mandou voltar": faixa com letreiros correndo e número |
+| `comparacao` | `manchete`, `divide_em`, `esquerda` {titulo, em, para_em, rotulo}, `direita` {titulo, em, titulo_em, rotulo}, `ou` | tela dividida: parado (cinza, ampulheta) x agora (quem voltou) |
+| `cartao_final` | `frase`, `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último**, igual ao do outro molde |
+
+Linhas de frase aceitam `barra` (`branca`, `primaria`, `preta`, `destaque`, `nenhuma`) e o efeito `fx: "digita"`
+(máquina de escrever, com tique de tecla no som). `entrada`: `faixa`, `persiana`, `corte` ou `zoom`.
+
+**Aceita os tipos genéricos.** O `molde.json` dele tem `aceita` (tipo genérico -> tipo próprio): `gancho_carimbo` ->
+`abertura_plantao` (sem carimbo), `data_contador` e `contagem_regressiva` -> `manchete_digitada`, `cartoes_numeros` e
+`linha_do_tempo` -> `painel_numeros`, `documento_marcatexto` -> `pagina_diario_marcatexto`, `total_explosao` ->
+`letreiro_destaque`, `comparacao_espera` -> `comparacao`. Um roteiro escrito para o `dados_judiciais_v1` sai nos dois.
+
+**Cores.** Saem do mesmo `moldes/temas.json` do outro molde (ver "Cores por órgão" abaixo), escolhidas do mesmo
+jeito (`tema` > `orgao.sigla` > `padrao`). A cor `vermelho` das palavras vira a cor `alerta` do tema; a barra
+`primaria` é a cor da tarja do tema.
+
 ## Cores por órgão (temas)
 
 **Origem (10/12/2026).** No anúncio narrado da PMERJ feito nesse dia com o `dados_judiciais_v1`, o dono disse:
@@ -116,7 +150,8 @@ vinho, carimbo vermelho, detalhes dourados). Desde então o vídeo sai **nas cor
   as faíscas dos impactos).
 - Temas de hoje: **PMERJ** (azul royal, branco e azul-claro/prata, carimbo e alarme âmbar; **nada de vermelho**,
   nem no glitch nem no clarão), **PCPR** (original), **PCERJ** (grafite e dourado), **CBMERJ** (vermelho e
-  dourado), **TJRJ** (azul institucional e dourado) e **padrao** (azul-marinho e dourado) para órgão sem tema.
+  dourado), **TJRJ** (azul institucional e dourado), **PRF** (azul e amarelo), **PF** (azul-escuro e
+  dourado) e **padrao** (azul-marinho e dourado) para órgão sem tema.
   O brasão do órgão e a logo oficial do escritório nunca mudam de cor.
 - No roteiro: `"tema": "PMERJ"` força um tema; `"tema": {"preset": "PMERJ", "alerta": "#FFFFFF"}` acerta cores
   (com cor trocada, um tema `original` passa a derivar das cores simples dele); `"tema": {"detalhe": {...}}`.
@@ -124,7 +159,18 @@ vinho, carimbo vermelho, detalhes dourados). Desde então o vídeo sai **nas cor
   prévia (sem cor que o órgão não usa, texto legível, `destaque` distinto do branco). O comando mostra
   `tema de cor: <nome>` e grava o tema no `molde_usado.json`; `(sem tema para "X")` quer dizer que caiu no
   padrão.
-- Molde novo: leia `window.TEMAS` e respeite as cores simples (pelo menos `fundo`, `destaque` e `alerta`).
+- **Tons próprios de um molde** (`por_molde`). O `plantao_noticia_v1` usa 6 tons que não são os mesmos papéis das
+  cores simples: `tarja` (tarjas, faixa do letreiro, painéis), `painel` (tom escuro dos painéis), `destaque` (palavra
+  dita, etiquetas), `alerta`, `marca` (marca-texto) e `estudio` (fundo do estúdio). Um tema pode trazê-los em
+  `"por_molde": {"plantao_noticia_v1": {...}}`; sem isso, o molde deriva: `tarja` = `secundaria`, `painel` =
+  `primaria` escurecida, `destaque`/`alerta` = os do tema, `marca` = `destaque`, `estudio` = `fundo` bem escurecido.
+  Têm tons próprios hoje: **PMERJ** (os do vídeo aprovado: tarja azul royal, ciano, alerta âmbar, **nada de
+  vermelho**), **PCPR** (grafite e amarelo; o `original` vale só para o `dados_judiciais_v1`), **PRF** e **PF**. PCERJ,
+  CBMERJ, TJRJ e padrao derivam das cores simples (a PCERJ sai grafite e dourada nos dois moldes).
+- No roteiro, para o plantão: as cores simples de `tema` valem com o mesmo papel (`secundaria` vira a tarja, `fundo`
+  o estúdio...) e `"tema": {"preset": "PMERJ", "plantao_noticia_v1": {"tarja": "#0E4BB8"}}` acerta um tom à mão.
+- Molde novo: leia `window.TEMAS` e respeite as cores simples (pelo menos `fundo`, `destaque` e `alerta`); tons que
+  não saem delas vão em `por_molde.<id do molde>`, com derivação das cores simples para os temas que não os têm.
 
 ## O comando
 
@@ -168,7 +214,7 @@ quadros: ~20 s.
 
 ## O sorteio
 
-- **Aptos**: os moldes cujo `tipos_de_cena` cobre todos os tipos do roteiro e cujas exigências (`exige`: última
+- **Aptos**: os moldes cujo `tipos_de_cena` (mais as chaves de `aceita`) cobre todos os tipos do roteiro e cujas exigências (`exige`: última
   cena `cartao_final`, brasão do órgão) o roteiro cumpre. Nenhum apto: o comando para e diz o que falta em cada um.
 - **Não repetir o último**: lê o histórico; se houver mais de um apto, tira o molde do último vídeo e sorteia
   entre os outros (`random.SystemRandom`, ou `--semente`). Com um só apto, usa ele.
@@ -178,7 +224,9 @@ quadros: ~20 s.
   entre vários). Cada saída guarda o seu `molde_usado.json` com o molde e como foi escolhido.
 - Na entrega, diga qual molde saiu ("molde dados_judiciais_v1, sorteado entre 2").
 
-Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a variar quando entrar o segundo.
+Com os dois moldes, um roteiro só com tipos genéricos é apto nos dois e o sorteio varia; um roteiro com tipos próprios
+do `plantao_noticia_v1` só sai nele. Um molde em teste (`aprovado_em: null`) já entra no sorteio quando está na pasta:
+só faça o merge dele depois da aprovação do dono.
 
 ## Como acrescentar um molde
 
@@ -188,13 +236,13 @@ Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a v
    - lê `window.ROTEIRO` e `window.WORDS` (palavras `{w, s, e, p}`, `p` = índice da cena), e `?w=&h=` na URL;
    - expõe `window.READY` (promessa: `true` pronto, `false` com o motivo em `window.ERRO`), `window.DUR`
      (duração em s), `window.setTime(t)` (desenha o instante t, sem depender do quadro anterior) e
-     `window.EVENTS` (`{B, imp: [{t, forte}], ticks: [{t, g}], dur}` para o som);
+     `window.EVENTS` (`{B, imp: [{t, forte}], ticks: [{t, g, tipo?}], dur}` para o som; opcionais `perfil` (ex.: `plantao`, que troca o desenho de som do `som.py`) e `sting: [{t, tipo: abre|fecha}]`);
    - marca e fontes por `/assets/...`; o brasão do órgão por `/roteiro/<orgao.brasao>`;
    - cores pelo tema do órgão (`window.TEMAS`, ver "Cores por órgão"), com o look aprovado como tema `original`;
    - mantém as partes fixas (logo oficial, WhatsApp, aviso da OAB) e a legenda palavra a palavra.
    Reaproveite os nomes de tipo de cena que já existem quando a cena tiver o mesmo papel e campos: é isso que
    deixa um roteiro servir em mais de um molde e o sorteio funcionar.
-4. `molde.json`: `id`, `nome`, `descricao`, `tipos_de_cena`, `exige`, `formatos`, `fps`, `voz`, `partes_fixas`,
+4. `molde.json`: `id`, `nome`, `descricao`, `tipos_de_cena`, `aceita` (opcional: tipo genérico -> tipo próprio), `exige`, `formatos`, `fps`, `voz`, `partes_fixas`,
    `adicionado_em`, `aprovado_em`, `aprovado_por` (a frase dele) e `exemplo`.
 5. `exemplo/roteiro.json` com o vídeo aprovado. Confira com `--previa --audio` (sem gastar voz) que o exemplo
    sai igual ao aprovado; não suba MP4 nem prévias para o repositório.
@@ -220,4 +268,5 @@ Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a v
 
 | id | aprovado em | look | cenas |
 |---|---|---|---|
+| `plantao_noticia_v1` | 10/12/2026 ("sim", depois do vídeo de teste da PMERJ) | plantão de telejornal nas cores do órgão: vinheta URGENTE, selo URGENTE, letreiro, tarjas digitadas, placas, painéis, página com marca-texto, faixa de destaque, tela dividida; som de telejornal sintetizado (`perfil: plantao` no `som.py`) | os 7 tipos próprios + os 8 genéricos por `aceita` |
 | `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo"); temas por órgão em 10/12/2026 | nas cores do órgão (`temas.json`; original = PC PR: azul-noite com grade e partículas douradas, carimbo vermelho), carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |
