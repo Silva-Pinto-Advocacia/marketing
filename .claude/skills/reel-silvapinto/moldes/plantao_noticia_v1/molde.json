@@ -1,7 +1,7 @@
 {
   "id": "plantao_noticia_v1",
-  "nome": "Plantão de notícia (telejornal: vinheta URGENTE, AO VIVO, tarjas, letreiro, painéis, página com marca-texto)",
-  "descricao": "Anúncio narrado com cara de plantão de telejornal, sem gravação: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE piscando), selo AO VIVO + PLANTÃO com a data no alto, letreiro correndo embaixo com os itens do dia e 'ÚLTIMA HORA' piscando, estúdio com grade em perspectiva e riscos de luz, cartão do órgão com brasão, manchete datilografada em tarjas, data em placas (split-flap) e contador, painéis de números, página de jornal (ilustração) com zoom e marca-texto, faixa de destaque com letreiros correndo, tela dividida e cartão final. Cores do tema do órgão (roteiro.tema; PMERJ = azul royal, sem vermelho). Transições em faixa diagonal ou persiana; som de telejornal sintetizado (vinheta, teclas, whoosh suave).",
+  "nome": "Plantão de notícia (telejornal: vinheta URGENTE, selo URGENTE, tarjas, letreiro, painéis, página com marca-texto)",
+  "descricao": "Anúncio narrado com cara de plantão de telejornal, sem gravação: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE piscando), selo URGENTE + PLANTÃO com a data no alto, letreiro correndo embaixo com os itens do dia e 'ÚLTIMA HORA' piscando, estúdio com grade em perspectiva e riscos de luz, cartão do órgão com brasão, manchete datilografada em tarjas, data em placas (split-flap) e contador, painéis de números, página de jornal (ilustração) com zoom e marca-texto, faixa de destaque com letreiros correndo, tela dividida e cartão final. Cores do tema do órgão (roteiro.tema; PMERJ = azul royal, sem vermelho). Transições em faixa diagonal ou persiana; som de telejornal sintetizado (vinheta, teclas, whoosh suave).",
   "tipos_de_cena": [
     "abertura_plantao",
     "manchete_digitada",
@@ -29,10 +29,10 @@
   "formatos": {"9x16": [1080, 1920], "4x5": [1080, 1350]},
   "fps": 30,
   "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
-  "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) no alto e no cartão final", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "selo 'AO VIVO · PLANTÃO' e letreiro 'PLANTÃO · SILVA PINTO' (nenhuma marca de emissora)"],
+  "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) no alto e no cartão final", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "selo 'URGENTE · PLANTÃO' e letreiro 'PLANTÃO · SILVA PINTO' (nenhuma marca de emissora)"],
   "origem": "Ideia aprovada pelo dono em 10/12/2026 (segundo molde da biblioteca); teste com os atos da PMERJ no DO RJ de 10/12/2026",
   "adicionado_em": "2026-12-10",
-  "aprovado_em": null,
+  "aprovado_em": "2026-12-10",
   "aprovado_por": null,
   "exemplo": "exemplo/roteiro.json"
 }

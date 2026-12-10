@@ -89,7 +89,7 @@ O exemplo completo, com todos os campos, é `moldes/dados_judiciais_v1/exemplo/r
 ### Tipos de cena do `plantao_noticia_v1`
 
 Look de plantão de telejornal: vinheta de abertura em tela cheia (faixas que cruzam, PLANTÃO que bate, barra URGENTE
-piscando), selo fixo "AO VIVO · PLANTÃO" com relógio e a data, letreiro embaixo com os itens do dia e "ÚLTIMA HORA"
+piscando), selo fixo "URGENTE · PLANTÃO" (o dono trocou o "AO VIVO" por "URGENTE" em 10/12/2026: o vídeo não é ao vivo) com relógio e a data, letreiro embaixo com os itens do dia e "ÚLTIMA HORA"
 piscando, estúdio com grade em perspectiva e riscos de luz, transições em faixa diagonal ou persiana. Nenhuma marca
 de emissora: o nome é do escritório ("PLANTÃO · SILVA PINTO"); a página de jornal leva "ilustração" e linhas genéricas.
 
@@ -215,5 +215,5 @@ só faça o merge dele depois da aprovação do dono.
 
 | id | aprovado em | look | cenas |
 |---|---|---|---|
-| `plantao_noticia_v1` | em teste (ideia aprovada em 10/12/2026; vídeo de teste da PMERJ aguardando o dono) | plantão de telejornal nas cores do órgão: vinheta URGENTE, AO VIVO, letreiro, tarjas digitadas, placas, painéis, página com marca-texto, faixa de destaque, tela dividida; som de telejornal sintetizado (`perfil: plantao` no `som.py`) | os 7 tipos próprios + os 8 genéricos por `aceita` |
+| `plantao_noticia_v1` | aprovado em 10/12/2026 ("sim", depois do vídeo de teste da PMERJ) | plantão de telejornal nas cores do órgão: vinheta URGENTE, selo URGENTE, letreiro, tarjas digitadas, placas, painéis, página com marca-texto, faixa de destaque, tela dividida; som de telejornal sintetizado (`perfil: plantao` no `som.py`) | os 7 tipos próprios + os 8 genéricos por `aceita` |
 | `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo") | azul-noite com grade e partículas douradas, carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |
