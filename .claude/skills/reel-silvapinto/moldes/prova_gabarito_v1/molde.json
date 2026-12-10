@@ -39,9 +39,9 @@
   "fps": 30,
   "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
   "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) no alto e na capa do cartão final", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "sigla do concurso numa fita crepe ao lado do brasão; páginas, questões e classificação marcadas 'ilustração' (sem texto de prova real, nome de candidato ou tipo de caderno)"],
-  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do TCE-MA da campanha do Maranhão (10/12/2026).",
+  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do TCE Maranhão da campanha do Maranhão (10/12/2026, versão 2), aprovado.",
   "adicionado_em": "2026-12-10",
-  "aprovado_em": null,
-  "aprovado_por": null,
+  "aprovado_em": "2026-12-10",
+  "aprovado_por": "o dono: \"aprova os modelos\" (10/12/2026), depois do vídeo de teste do TCE Maranhão",
   "exemplo": "exemplo/roteiro.json"
 }

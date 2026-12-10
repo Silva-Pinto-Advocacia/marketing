@@ -37,9 +37,9 @@
   "fps": 30,
   "voz": {"voice_id": "NfCMnQZOo8WgX2GhT66A", "nome": "CASIL", "model_id": "eleven_multilingual_v2", "speed": 1.1, "stability": 0.5, "similarity_boost": 0.8},
   "partes_fixas": ["logo oficial (assets/brand/logo_lockup.png) na faixa de cima e no cartão final", "brasão do órgão na faixa de cima", "WhatsApp (21) 99399-6262 / wa.me/5521993996262", "aviso OAB/RJ 189.781 · Provimento 205/2021", "trilha da jornada com a última etapa sempre em pergunta (CONVOCADO?)"],
-  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do CBM MA (campanha Maranhão).",
+  "origem": "Pedido do dono em 10/12/2026: \"Vamos precisar de mais moldes diferentes, porque são 5 concursos [...] para o mesmo público. Todos os candidatos vão ver vários anúncios. Precisamos variar para não ficar enjoativo.\" Teste com o anúncio do CBM Maranhão (campanha Maranhão, versão 2 com as regras de 10/12/2026), aprovado.",
   "adicionado_em": "2026-12-10",
-  "aprovado_em": null,
-  "aprovado_por": null,
+  "aprovado_em": "2026-12-10",
+  "aprovado_por": "o dono: \"aprova os modelos\" (10/12/2026), depois do vídeo de teste do CBM Maranhão",
   "exemplo": "exemplo/roteiro.json"
 }

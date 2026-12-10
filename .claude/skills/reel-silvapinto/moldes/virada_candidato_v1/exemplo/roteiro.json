@@ -1,12 +1,11 @@
 {
- "id": "cbmma_soldado_anulacao_2026-12-10",
- "titulo": "CBM MA Soldado: 12 questões passíveis de anulação",
+ "id": "cbmmaranhao_soldado_anulacao_2026-12-10_v2",
+ "titulo": "CBM Maranhão Soldado: 12 questões passíveis de anulação",
  "data": "2026-12-10",
  "anuncio_pago": true,
- "palavra_chave": "CBM MA",
+ "palavra_chave": "CBM Maranhão",
  "pronuncia": {
-  "CBM": "cê-bê-ême",
-  "MA": "ême-á"
+  "CBM": "cê-bê-ême"
  },
  "tema": {
   "preset": "padrao",
@@ -17,7 +16,7 @@
   "alerta": "#FFD23F"
  },
  "orgao": {
-  "sigla": "CBM MA",
+  "sigla": "CBM Maranhão",
   "nome": "Corpo de Bombeiros Militar do Maranhão",
   "local": "MARANHÃO",
   "brasao": "brasao_cbmma.png"
@@ -27,8 +26,8 @@
   "Brasão: cbm.ssp.ma.gov.br (wp-content/uploads/2018/01/Corpo-de-Bombeiros-Militar.png)."
  ],
  "letreiro": [
-  "CBM MA Soldado Combatente: 12 questões passíveis de anulação",
-  "CBM MA Músico: 6 questões passíveis de anulação",
+  "CBM Maranhão Soldado Combatente: 12 questões passíveis de anulação",
+  "CBM Maranhão Músico: 6 questões passíveis de anulação",
   "6 delas de Conhecimentos Gerais, comuns a todos os cargos",
   "Exames de saúde até 13/12 · Heteroidentificação em 12 e 13/12",
   "Resultado dessas etapas: 06/01"
@@ -36,7 +35,7 @@
  "cenas": [
   {
    "tipo": "abertura_plantao",
-   "fala": "CBM MA: vai ver outro candidato vestir a farda que era sua?",
+   "fala": "CBM Maranhão. Vai ver outro candidato vestir a farda que era sua?",
    "banner": {
     "texto": "URGENTE",
     "em": "CBM"
@@ -45,40 +44,50 @@
    "manchete": [
     {
      "tam": 150,
-     "barra": "primaria",
      "palavras": [
       {
-       "t": "CBM MA:",
+       "t": "CBM",
        "em": "CBM"
       }
      ]
     },
     {
-     "tam": 120,
-     "barra": "branca",
+     "tam": 150,
+     "mt": 0,
      "palavras": [
       {
-       "t": "OUTRO NA FARDA",
-       "em": "outro"
+       "t": "MARANHÃO",
+       "em": "CBM",
+       "cor": "ouro"
       }
      ]
     },
     {
-     "tam": 120,
-     "barra": "branca",
+     "tam": 104,
+     "mt": 24,
+     "palavras": [
+      {
+       "t": "OUTRO NA FARDA",
+       "em": "CBM"
+      }
+     ]
+    },
+    {
+     "tam": 104,
      "palavras": [
       {
        "t": "QUE ERA",
-       "em": "que"
+       "em": "CBM"
       },
       {
        "t": "SUA?",
-       "em": "sua",
+       "em": "CBM",
        "cor": "vermelho"
       }
      ]
     }
-   ]
+   ],
+   "etapa": "CORTE"
   },
   {
    "tipo": "painel_numeros",
@@ -103,7 +112,8 @@
      "rotulo_em": "músico",
      "etiqueta_em": "músico+0.2"
     }
-   ]
+   ],
+   "etapa": "QUESTÕES"
   },
   {
    "tipo": "manchete_digitada",
@@ -153,7 +163,8 @@
       ]
      }
     ]
-   }
+   },
+   "etapa": "QUESTÕES"
   },
   {
    "tipo": "painel_numeros",
@@ -208,13 +219,14 @@
      "em": "40",
      "rotulo_em": "pessoas"
     }
-   ]
+   ],
+   "etapa": "QUESTÕES"
   },
   {
    "tipo": "painel_numeros",
    "fala": "Os exames de saúde vão até 13 de dezembro, a heteroidentificação é nos dias 12 e 13, e o resultado dessas etapas sai em 6 de janeiro.",
    "titulo": {
-    "texto": "PRÓXIMAS DATAS · CBM MA"
+    "texto": "PRÓXIMAS DATAS · CBM MARANHÃO"
    },
    "paineis": [
     {
@@ -241,7 +253,8 @@
      "rotulo_em": "resultado+0.1",
      "etiqueta_em": "janeiro"
     }
-   ]
+   ],
+   "etapa": "PRAZO"
   },
   {
    "tipo": "letreiro_destaque",
@@ -273,7 +286,8 @@
       "fx": "alarme"
      }
     ]
-   ]
+   ],
+   "etapa": "PRAZO"
   },
   {
    "tipo": "cartao_final",
@@ -304,5 +318,14 @@
    "botao_em": "chama",
    "link_em": "whatsapp"
   }
- ]
+ ],
+ "jornada": [
+  "PROVA",
+  "GABARITO",
+  "CORTE",
+  "QUESTÕES",
+  "PRAZO",
+  "CONVOCAÇÃO?"
+ ],
+ "_sobre": "v2 (10/12/2026): regras novas do dono: nunca a sigla da UF (\"MA\"), \"CBM Maranhão\" na fala e na tela, sigla e estado em linhas diferentes, a palavra-chave como frase curta separada da provocação. Mesmas falas da versão anterior."
 }
