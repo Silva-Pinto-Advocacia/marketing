@@ -1,0 +1,37 @@
+{
+  "_sobre": "Temas de cor por órgão, comuns a todos os moldes. O roteiro escolhe pelo orgao (sigla) ou por \"tema\" (nome ou objeto com preset + cores). Cores simples: fundo (fundo da tela), primaria (cartões e painéis), secundaria (tom de clima do fundo na abertura, cabeçalho do calendário), destaque (o 'ouro' dos números, textos e detalhes), alerta (carimbo, selo, palavra de alarme), legenda (opcional: a palavra falada na legenda; padrão = destaque). \"original\": true = a paleta original do molde, tom por tom. \"detalhe\" acerta um tom interno do molde à mão. Pedido do dono em 10/12/2026: \"tem tons de vermelho, sendo que as cores da PMERJ são azul\".",
+  "padrao": "padrao",
+  "temas": {
+    "padrao": {
+      "nome": "Padrão (azul-marinho e dourado, sem órgão definido)",
+      "fundo": "#14213F", "primaria": "#182442", "secundaria": "#2B4C8C", "destaque": "#F0CF86", "alerta": "#E3262E"
+    },
+    "PCPR": {
+      "nome": "Polícia Civil do Paraná (o look original do anúncio aprovado em 10/12/2026)",
+      "apelidos": ["PC PR", "PC-PR", "Polícia Civil do Paraná"],
+      "original": true,
+      "fundo": "#14213F", "primaria": "#182442", "secundaria": "#DC2832", "destaque": "#F0CF86", "alerta": "#E3262E"
+    },
+    "PMERJ": {
+      "nome": "Polícia Militar do Estado do Rio de Janeiro (azul royal, branco e azul-claro; sem vermelho)",
+      "apelidos": ["PM RJ", "PM-RJ", "PMRJ", "Polícia Militar do Rio de Janeiro", "Polícia Militar do Estado do Rio de Janeiro"],
+      "fundo": "#0F3380", "primaria": "#0F3480", "secundaria": "#2F6BFF", "destaque": "#A8D0FF", "alerta": "#FFB020", "legenda": "#8EC1FF",
+      "detalhe": {"glitchA": "255,255,255", "glitchB": "90,170,255", "impCarimbo": "225,236,255", "impAlarme": "225,236,255"}
+    },
+    "PCERJ": {
+      "nome": "Polícia Civil do Estado do Rio de Janeiro (preto/grafite e dourado)",
+      "apelidos": ["PC RJ", "PC-RJ", "PCRJ", "Polícia Civil do Rio de Janeiro"],
+      "fundo": "#1E1F24", "primaria": "#25262C", "secundaria": "#4A4B55", "destaque": "#E8C46A", "alerta": "#E3262E"
+    },
+    "CBMERJ": {
+      "nome": "Corpo de Bombeiros Militar do Estado do Rio de Janeiro (vermelho e dourado)",
+      "apelidos": ["CBM RJ", "CBMRJ", "Bombeiros RJ", "Corpo de Bombeiros do Rio de Janeiro"],
+      "fundo": "#3B0D12", "primaria": "#4A1218", "secundaria": "#C8102E", "destaque": "#F2C14E", "alerta": "#FFD23F"
+    },
+    "TJRJ": {
+      "nome": "Tribunal de Justiça do Estado do Rio de Janeiro (azul institucional e dourado)",
+      "apelidos": ["TJ RJ", "TJ-RJ", "Tribunal de Justiça do Rio de Janeiro"],
+      "fundo": "#0D2C54", "primaria": "#123566", "secundaria": "#1F5AA6", "destaque": "#E0BE6A", "alerta": "#E3262E"
+    }
+  }
+}

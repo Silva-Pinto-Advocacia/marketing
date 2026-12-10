@@ -1,7 +1,7 @@
 {
   "id": "dados_judiciais_v1",
   "nome": "Dados judiciais (carimbo, calendário, contadores, documento, linha do tempo, contagem regressiva)",
-  "descricao": "Anúncio narrado em motion graphics, sem gravação: fundo azul-noite com grade e partículas douradas, brasão do órgão com carimbo vermelho que racha no gancho, calendário que vira até a data, contador que rola até o número, cartões com número e etiqueta sobre um documento com marca-texto, linha do tempo com total que explode, tela dividida (esperando x recuperando), contagem regressiva com dias riscados e cartão final com a logo oficial e o WhatsApp. Legenda palavra a palavra, transições zoom/chicote/glitch e som (whoosh na troca de cena, impacto e tiques). Serve para notícia de decisão ou convocação por ordem judicial, com datas e números oficiais.",
+  "descricao": "Anúncio narrado em motion graphics, sem gravação: fundo azul-noite com grade e partículas douradas, brasão do órgão com carimbo que racha no gancho, calendário que vira até a data, contador que rola até o número, cartões com número e etiqueta sobre um documento com marca-texto, linha do tempo com total que explode, tela dividida (esperando x recuperando), contagem regressiva com dias riscados e cartão final com a logo oficial e o WhatsApp. Legenda palavra a palavra, transições zoom/chicote/glitch e som (whoosh na troca de cena, impacto e tiques). Serve para notícia de decisão ou convocação por ordem judicial, com datas e números oficiais. Cores pelo tema do órgão (moldes/temas.json; o look original da PC PR é o tema PCPR).",
   "tipos_de_cena": [
     "gancho_carimbo",
     "data_contador",
@@ -25,5 +25,6 @@
   "adicionado_em": "2026-12-10",
   "aprovado_em": "2026-12-10",
   "aprovado_por": "o dono: \"Eu gostei bastante desse vídeo\"",
-  "exemplo": "exemplo/roteiro.json"
+  "exemplo": "exemplo/roteiro.json",
+  "temas": {"arquivo": "../temas.json", "original": "PCPR", "adicionado_em": "2026-12-10", "motivo": "o dono, sobre o anúncio da PMERJ: \"tem tons de vermelho, sendo que as cores da PMERJ são azul\""}
 }
