@@ -22,6 +22,7 @@ valendo quando ele quiser aparecer.
 
 ```
 moldes/
+  temas.json                   # cores por órgão (PMERJ, PCPR, PCERJ, CBMERJ, TJRJ, padrao), comuns a todos os moldes
   dados_judiciais_v1/          # um molde = uma pasta
     molde.json                 # manifesto: id, nome, descrição, tipos_de_cena, formatos, aprovado_em...
     index.html                 # a composição (HTML/CSS/JS), toda guiada pelo roteiro
@@ -55,6 +56,8 @@ CFOAB)".
   caractere do ElevenLabs dão o tempo de cada palavra e cada palavra fica na cena da fala de onde veio. A cena
   começa 0,22 s antes da sua primeira palavra.
 - `orgao.brasao` é relativo à pasta do roteiro (PNG com fundo transparente, ver `pipeline.md`, "Logo do órgão").
+- `orgao.sigla` também escolhe o **tema de cor** (ver "Cores por órgão" abaixo); `"orgao": "PMERJ"` (só a
+  sigla) também vale, mas aí não há brasão. `tema` (opcional) força outro tema ou acerta cores.
 - `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`.
 - `fontes` não aparece no vídeo: registra de onde vieram os fatos (regra abaixo).
 
@@ -64,8 +67,9 @@ na fala para o render com a cena e a palavra.
 
 **Frases cinéticas** (`titulo`, `frase`, `manchete`...): lista de linhas, cada linha uma lista de palavras
 `{"t": "PC PR?", "em": "paraná", "cor": "ouro", "fx": "bate", "escala": 2.6, "giro": -6}`.
-`cor`: `branco` (padrão), `ouro`, `vermelho`, `cinza`. `fx`: `sobe` (padrão; `dy` = distância), `bate` (entra
-grande e assenta; `escala`, `giro`) ou `alarme` (treme e ganha um impacto vermelho). Uma linha também pode ser
+`cor`: `branco` (padrão), `ouro`, `vermelho`, `cinza` (`ouro` = a cor de destaque do tema e `vermelho` = a de
+alerta: na PMERJ saem azul-claro e âmbar). `fx`: `sobe` (padrão; `dy` = distância), `bate` (entra grande e
+assenta; `escala`, `giro`) ou `alarme` (treme e ganha um impacto na cor de alerta). Uma linha também pode ser
 `{"tam": 140, "mt": -20, "palavras": [...]}`. Texto maior que o espaço encolhe sozinho.
 
 ### Tipos de cena do `dados_judiciais_v1`
@@ -82,8 +86,45 @@ grande e assenta; `escala`, `giro`) ou `alarme` (treme e ganha um impacto vermel
 | `contagem_regressiva` | `kicker` {texto, em}, `data` {dia, mes, de_em, em}, `risca_em`, `frase` | prazo: dias riscados até a data |
 | `cartao_final` | `frase`, `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último**: logo, WhatsApp e aviso da OAB |
 
-Toda cena aceita `entrada` (`zoom`, `whip`, `whipUp`, `glitch`) e `vermelho` (0 a 1, o tom vermelho do fundo).
+Toda cena aceita `entrada` (`zoom`, `whip`, `whipUp`, `glitch`) e `vermelho` (0 a 1, a força do tom de clima do
+fundo, que é a cor `secundaria` do tema: vermelho na PC PR, azul royal na PMERJ).
 O exemplo completo, com todos os campos, é `moldes/dados_judiciais_v1/exemplo/roteiro.json`.
+
+## Cores por órgão (temas)
+
+**Origem (10/12/2026).** No anúncio narrado da PMERJ feito nesse dia com o `dados_judiciais_v1`, o dono disse:
+"tem tons de vermelho, sendo que as cores da PMERJ são azul". O look do molde era o da PC PR (abertura
+vinho, carimbo vermelho, detalhes dourados). Desde então o vídeo sai **nas cores do órgão**.
+
+- `moldes/temas.json` guarda os temas, para todos os moldes. O `render.js` injeta o arquivo na página
+  (`window.TEMAS`) e o molde escolhe: `roteiro.tema` > `roteiro.orgao` (sigla) > `padrao`. A sigla é comparada
+  sem espaço, ponto ou hífen e aceita `apelidos` ("PC PR" = "PCPR", "PM RJ" = "PMERJ").
+- Cada tema tem 5 cores simples (mais `legenda`, opcional), e o molde deriva delas todos os tons:
+
+| cor | onde aparece no `dados_judiciais_v1` |
+|---|---|
+| `fundo` | fundo da tela (degradê radial, grade) |
+| `primaria` | cartões, painéis, peças escuras, tinta do documento |
+| `secundaria` | tom de clima do fundo (forte na abertura e na contagem), cabeçalho do calendário |
+| `destaque` | o "ouro": números, palavras `ouro`, bordas, selos, raios, partículas, barra de progresso |
+| `alerta` | carimbo, selo "presta atenção", palavra `vermelho`/`alarme`, ponteiro do relógio, dias riscados |
+| `legenda` | a palavra que está sendo falada na legenda (padrão = `destaque`) |
+
+- `"original": true` = a paleta original do molde, tom por tom (o tema `PCPR`: o exemplo da PC PR sai idêntico,
+  conferido quadro a quadro em 10/12/2026). `"detalhe"` acerta um tom interno à mão (nomes no `TEMA_ORIGINAL` do
+  `index.html`, ex.: `glitchA`/`glitchB`, as cores da aberração do glitch; `impCarimbo`/`impAlarme`, o clarão e
+  as faíscas dos impactos).
+- Temas de hoje: **PMERJ** (azul royal, branco e azul-claro/prata, carimbo e alarme âmbar; **nada de vermelho**,
+  nem no glitch nem no clarão), **PCPR** (original), **PCERJ** (grafite e dourado), **CBMERJ** (vermelho e
+  dourado), **TJRJ** (azul institucional e dourado) e **padrao** (azul-marinho e dourado) para órgão sem tema.
+  O brasão do órgão e a logo oficial do escritório nunca mudam de cor.
+- No roteiro: `"tema": "PMERJ"` força um tema; `"tema": {"preset": "PMERJ", "alerta": "#FFFFFF"}` acerta cores
+  (com cor trocada, um tema `original` passa a derivar das cores simples dele); `"tema": {"detalhe": {...}}`.
+- Órgão novo: acrescente o tema em `temas.json` com as cores oficiais dele antes do primeiro vídeo e confira a
+  prévia (sem cor que o órgão não usa, texto legível, `destaque` distinto do branco). O comando mostra
+  `tema de cor: <nome>` e grava o tema no `molde_usado.json`; `(sem tema para "X")` quer dizer que caiu no
+  padrão.
+- Molde novo: leia `window.TEMAS` e respeite as cores simples (pelo menos `fundo`, `destaque` e `alerta`).
 
 ## O comando
 
@@ -149,6 +190,7 @@ Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a v
      (duração em s), `window.setTime(t)` (desenha o instante t, sem depender do quadro anterior) e
      `window.EVENTS` (`{B, imp: [{t, forte}], ticks: [{t, g}], dur}` para o som);
    - marca e fontes por `/assets/...`; o brasão do órgão por `/roteiro/<orgao.brasao>`;
+   - cores pelo tema do órgão (`window.TEMAS`, ver "Cores por órgão"), com o look aprovado como tema `original`;
    - mantém as partes fixas (logo oficial, WhatsApp, aviso da OAB) e a legenda palavra a palavra.
    Reaproveite os nomes de tipo de cena que já existem quando a cena tiver o mesmo papel e campos: é isso que
    deixa um roteiro servir em mais de um molde e o sorteio funcionar.
@@ -178,4 +220,4 @@ Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a v
 
 | id | aprovado em | look | cenas |
 |---|---|---|---|
-| `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo") | azul-noite com grade e partículas douradas, carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |
+| `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo"); temas por órgão em 10/12/2026 | nas cores do órgão (`temas.json`; original = PC PR: azul-noite com grade e partículas douradas, carimbo vermelho), carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |

@@ -17,6 +17,9 @@ const SKILL = path.resolve(__dirname, '..', '..');
 const roteiroPath = path.resolve(a.roteiro); const ROT_DIR = path.dirname(roteiroPath);
 const ROTEIRO = JSON.parse(fs.readFileSync(roteiroPath, 'utf8'));
 const WORDS = JSON.parse(fs.readFileSync(path.resolve(a.palavras), 'utf8'));
+// temas de cor por órgão, comuns a todos os moldes (moldes/temas.json); o molde escolhe pelo roteiro (orgao / tema)
+const temasPath = path.join(SKILL, 'moldes', 'temas.json');
+const TEMAS = fs.existsSync(temasPath) ? JSON.parse(fs.readFileSync(temasPath, 'utf8')) : null;
 const W = +(a.w || 1080), H = +(a.h || 1920), FPS = +(a.fps || 30), modo = a.modo || 'previa';
 const MT = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json' };
 
@@ -31,7 +34,7 @@ const srv = http.createServer((q, r) => {
 async function abrir(browser, port) {
   const pg = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   pg.on('pageerror', e => console.error('[erro na página]', e.message));
-  await pg.addInitScript(({ R, Wd }) => { window.ROTEIRO = R; window.WORDS = Wd; }, { R: ROTEIRO, Wd: WORDS });
+  await pg.addInitScript(({ R, Wd, Tm }) => { window.ROTEIRO = R; window.WORDS = Wd; window.TEMAS = Tm; }, { R: ROTEIRO, Wd: WORDS, Tm: TEMAS });
   await pg.goto(`http://127.0.0.1:${port}/moldes/${a.molde}/index.html?w=${W}&h=${H}${a.fim ? '&end=' + a.fim : ''}`);
   const ok = await pg.evaluate(() => window.READY);
   if (!ok) { const e = await pg.evaluate(() => window.ERRO); throw new Error('roteiro recusado pelo molde: ' + e); }

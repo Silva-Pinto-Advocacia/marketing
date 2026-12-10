@@ -52,6 +52,12 @@ def carregar_moldes():
     return ms
 
 
+def orgao_de(roteiro):
+    """orgao pode ser {sigla, nome, brasao} ou só a sigla ("PMERJ", que também escolhe o tema de cor)."""
+    o = roteiro.get('orgao') or {}
+    return {'sigla': o} if isinstance(o, str) else o
+
+
 def problemas(molde, roteiro):
     """O que impede este molde de montar este roteiro (lista vazia = serve)."""
     p = []
@@ -62,7 +68,7 @@ def problemas(molde, roteiro):
     ex = molde.get('exige', {})
     if ex.get('ultima_cena') and tipos and tipos[-1] != ex['ultima_cena']:
         p.append(f"a última cena tem de ser {ex['ultima_cena']} (logo, WhatsApp e aviso da OAB)")
-    if ex.get('brasao_do_orgao') and not (roteiro.get('orgao') or {}).get('brasao'):
+    if ex.get('brasao_do_orgao') and not orgao_de(roteiro).get('brasao'):
         p.append('falta orgao.brasao (o brasão do órgão do concurso)')
     return p
 
@@ -256,7 +262,7 @@ def main():
     roteiro = json.loads(roteiro_path.read_text(encoding='utf-8'))
     out = Path(args.saida).resolve(); out.mkdir(parents=True, exist_ok=True)
     adir = out / 'audio'; adir.mkdir(exist_ok=True)
-    br = (roteiro.get('orgao') or {}).get('brasao')
+    br = orgao_de(roteiro).get('brasao')
     if br and not (roteiro_path.parent / br).exists():
         sys.exit(f'brasão não encontrado: {roteiro_path.parent / br} (o caminho é relativo ao roteiro.json)')
 
@@ -277,6 +283,7 @@ def main():
     (adir / 'events.json').write_text(json.dumps(ev), encoding='utf-8')
     som.gerar_sfx(ev, adir / 'sfx.wav')
     som.mixar(narr, adir / 'sfx.wav', adir / 'mix.wav')
+    log(f'tema de cor: {ev.get("tema", "original do molde")}')
     log(f'som: {len(ev["B"])} trocas de cena, {len(ev["imp"])} impactos, {len(ev["ticks"])} tiques; duração {ev["dur"]:.2f} s')
 
     tempos = [float(x) for x in args.tempos.split(',')] if args.tempos else tempos_previa(ev)
@@ -304,7 +311,7 @@ def main():
         medidas[f] = round(time.time() - t0, 1)
         log(f'{f}: {"prévia" if args.previa else "render + mixagem"} em {medidas[f]} s -> {out / f"{nome}_{f}_folha.png"}')
 
-    reg = {'quando': dt.datetime.now().isoformat(timespec='seconds'), 'molde': molde['id'], 'como': como,
+    reg = {'quando': dt.datetime.now().isoformat(timespec='seconds'), 'molde': molde['id'], 'como': como, 'tema': ev.get('tema'),
            'roteiro': str(roteiro_path), 'saida': str(out), 'previa': args.previa, 'segundos': medidas}
     (out / 'molde_usado.json').write_text(json.dumps(reg, ensure_ascii=False, indent=1), encoding='utf-8')
     if not args.previa:  # só o vídeo entregue conta para o "não repetir o último"
