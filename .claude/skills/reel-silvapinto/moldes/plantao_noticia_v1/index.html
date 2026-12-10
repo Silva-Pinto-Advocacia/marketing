@@ -224,7 +224,8 @@ const ALIAS={
  data_contador:c=>({tipo:'manchete_digitada',chapeu:c.kicker,data:c.calendario&&{dia:c.calendario.ate,mes:c.calendario.mes,em:c.calendario.em},
   contador:c.contador,manchete:c.frase,rodape:c.martelo&&{frase:c.martelo.frase}}),
  cartoes_numeros:c=>({tipo:'painel_numeros',titulo:c.documento&&{texto:c.documento.titulo},paineis:c.cartoes}),
- documento_marcatexto:c=>({tipo:'pagina_diario_marcatexto',pagina:{titulo:(c.documento||{}).titulo,marcas:[{em:(c.documento||{}).marca_em,linha:(c.documento||{}).linha}]},frase:c.frase}),
+ documento_marcatexto:c=>{const d=c.documento||{};return {tipo:'pagina_diario_marcatexto',pagina:{titulo:d.titulo,marcas:[{em:d.marca_em,linha:d.linha}],
+  processo:d.processo,processo_rotulo:d.processo_rotulo||d.processo_info,processo_alerta:d.processo_alerta,processo_fonte:d.processo_fonte||d.fonte},frase:c.frase}},
  total_explosao:c=>({tipo:'letreiro_destaque',antes:c.frase_topo,numero:c.total,depois:c.frase}),
  comparacao_espera:c=>({tipo:'comparacao',manchete:c.manchete,divide_em:c.divide_em,esquerda:c.esquerda,direita:c.direita}),
  linha_do_tempo:c=>({tipo:'painel_numeros',manchete:c.frase,paineis:(c.marcos||[]).map(m=>({numero:m.valor,rotulo:m.data,em:m.em})),
@@ -234,13 +235,17 @@ const ALIAS={
 const CEN=(R.cenas||[]).map(c=>ALIAS[c.tipo]?{...c,...ALIAS[c.tipo](c),_de:c.tipo,entrada:c.entrada}:c), NS=CEN.length;
 
 const norm=s=>String(s).toLowerCase().replace(/[^a-zà-ú0-9]/g,'');
+// anúncio pago (roteiro.anuncio_pago, ou roteiro.palavra_chave sem "anuncio_pago": false): a palavra-chave é a 1ª
+// palavra falada e já está na tela no quadro 0. Na 1ª cena, a âncora na 1ª palavra sem deslocamento vale 2,5 s antes
+// dela (o que entra nela já está assentado no quadro 0); ver references/moldes.md, "Anúncio pago".
+const PAGO=R.anuncio_pago===true||(R.anuncio_pago!==false&&!!R.palavra_chave);
 // âncora: "palavra", "palavra#1" (2ª ocorrência na fala da cena), "palavra+0.14" / "palavra-0.05" (deslocamento em s)
 function A(k,spec,fb){
  if(spec===undefined||spec===null||spec===''){if(fb!==undefined)return fb;throw new Error(`cena ${k+1} (${CEN[k].tipo}): falta uma âncora`)}
  if(typeof spec==='number')return PS[k]+spec;
  const m=String(spec).trim().match(/^(.*?)(?:#(\d+))?([+-]\d*\.?\d+)?$/);
  const w=norm(m[1]),n=+(m[2]||0),off=+(m[3]||0);let c=0;
- for(const x of WD){if(x.p===k&&norm(x.w)===w){if(c===n)return x.s+off;c++}}
+ for(const x of WD){if(x.p===k&&norm(x.w)===w){if(c===n)return PAGO&&k===0&&!m[3]&&x===WD[0]?x.s-2.5:x.s+off;c++}}
  if(fb!==undefined)return fb;
  throw new Error(`cena ${k+1} (${CEN[k].tipo}): a âncora "${spec}" não está na fala`);
 }
@@ -407,7 +412,13 @@ TIPOS.pagina_diario_marcatexto=(k,c)=>{
   const wd=i%9===8?140+rd()*140:300+rd()*80;if(!col)rowW.push(wd);lines+=`<div class="pl" style="left:${x}px;top:${y}px;width:${wd}px"></div>`}
  const rowsM=ms.map((m,i)=>{let r=Math.round(m.linha??(3+i*6));r=Math.max(1,Math.min(NR-1,r));if(r%9===0)r++;return r});
  const sub=pg.subtitulo||(DATA?`${DATA.d} de ${['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][DATA.mo-1]} de ${DATA.y}`:'');
- const html=`<div class="abs pwin" data-r="win" style="left:90px;top:0;width:900px;height:${c.frase?690:900}px">
+ // pg.processo (opcional): número do processo fixo, grande, numa tarja acima da página; pg.processo_rotulo (ex. "TJRN · PROCESSO"),
+ // pg.processo_alerta (ex. "AINDA CABE RECURSO", na cor de alerta) e pg.processo_fonte (ex. "FONTE: MIGALHAS, OUT/2026")
+ const PB=pg.processo?168:0;
+ const pbox=pg.processo?`<div class="abs" data-r="pbox" style="left:60px;top:0;width:960px;height:146px;background:var(--paper);border-left:14px solid var(--pri);box-shadow:0 20px 50px rgba(0,0,0,.55);overflow:hidden">
+   <div class="abs mono" data-fit="900" style="left:26px;top:12px;font-size:30px;color:#3b3f48;white-space:nowrap">${esc(pg.processo_rotulo||'PROCESSO')}${pg.processo_alerta?` · <span style="color:var(--alr);font-weight:500">${esc(pg.processo_alerta)}</span>`:''}${pg.processo_fonte?`<span style="color:#8a8f99"> · ${esc(pg.processo_fonte)}</span>`:''}</div>
+   <div class="abs" data-fit="900" style="left:24px;top:52px;font-family:'JetBrains Mono',monospace;font-weight:500;font-size:66px;line-height:1.1;color:var(--ink);white-space:nowrap;letter-spacing:-.01em">${esc(pg.processo)}</div></div>`:'';
+ const html=`${pbox}<div class="abs pwin" data-r="win" style="left:90px;top:${PB}px;width:900px;height:${(c.frase?690:900)-PB}px">
    <div class="page" data-r="page" style="width:900px;height:${PH}px">
     <div class="mast" data-fit="800">${esc(pg.titulo||'DIÁRIO OFICIAL')}</div>
     <div class="prule" style="top:150px"></div><div class="prule" style="top:204px;height:2px"></div>
@@ -416,19 +427,23 @@ TIPOS.pagina_diario_marcatexto=(k,c)=>{
     ${rowsM.map((r,i)=>`<div class="hlm" data-r="h${i}" style="left:40px;top:${RY+r*RS-13}px;width:${(rowW[r]||340)+22}px"></div>`).join('')}
     ${ms.map((m,i)=>m.nota?`<div class="note" data-r="n${i}" data-fit="440" style="left:${m.nota_x??420}px;top:${RY+rowsM[i]*RS-26}px">${esc(m.nota)}</div>`:'').join('')}
    </div></div>
-  <div class="abs chip" data-r="dsel" style="left:66px;top:-18px;font-size:28px;padding:10px 20px 8px;display:flex;align-items:center;gap:14px;background:var(--acc);color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.4)"><div class="ldot" data-r="dsd" style="width:16px;height:16px;background:var(--ink);box-shadow:none"></div>${esc(pg.selo||'DOCUMENTO')}</div>
+  <div class="abs chip" data-r="dsel" style="left:66px;top:${PB-18}px;font-size:28px;padding:10px 20px 8px;display:flex;align-items:center;gap:14px;background:var(--acc);color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.4)"><div class="ldot" data-r="dsd" style="width:16px;height:16px;background:var(--ink);box-shadow:none"></div>${esc(pg.selo||'DOCUMENTO')}</div>
   ${c.frase?`<div class="abs" data-fith="270" style="left:60px;top:725px;width:960px">${f.html}</div>`:''}`;
  return {html,ws:f.ws,post(g){
   const t0=B[k],win=g('win'),page=g('page'),dsel=g('dsel'),dsd=g('dsd'),hs=ms.map((_,i)=>g('h'+i)),ns=ms.map((_,i)=>g('n'+i)),tm=ms.map(m=>A(k,m.em));
-  const vis=c.frase?690:900,offs=rowsM.map(r=>cl(RY+r*RS-vis*.46,0,PH-vis));
+  const vis=(c.frase?690:900)-PB,offs=rowsM.map(r=>cl(RY+r*RS-vis*.46,0,PH-vis));
   tm.forEach(x=>imp({t:x+.1,forte:0}));
+  const pbx=g('pbox');
   return t=>{const pw=P(t,t0,.55);st(win,{y:(1-eOC(pw))*260,r:lerp(-5,-1.2,eOC(pw)),o:cl(pw*3)});
+   if(pbx){const pp=P(t,t0,.35);st(pbx,{x:(1-eOC(pp))*-1100,o:cl(pp*4)})}
    let off=0;offs.forEach((o2,i)=>{off=lerp(off,o2,eIO(P(t,tm[i]-.75,.65)))});
    const z=1+.14*eIO(P(t,(tm[0]??t0+1)-.7,.6));const dr=(t-t0)*6;
    page.style.transformOrigin=`450px ${off+dr+vis*.46}px`;page.style.transform=`translateY(${-off-dr}px) scale(${z})`;
    popUp(dsel,t,t0+.2,{dy:-20});dsd.style.opacity=.3+.7*Math.abs(Math.sin(t*5));
    hs.forEach((h,i)=>{h.style.transform=`scaleX(${eIO(P(t,tm[i]-.02,.38))})`});
-   ns.forEach((nn,i)=>{if(nn){const p=P(t,tm[i]+.12,.3);st(nn,{x:(1-eOB(p))*120,o:cl(p*4)})}})}}};
+   // a nota acompanha a página; perto da borda da janela ela some, em vez de sair cortada enquanto a página rola
+   ns.forEach((nn,i)=>{if(nn){const p=P(t,tm[i]+.12,.3),yn=vis*.46+(parseFloat(nn.style.top)-off-dr-vis*.46)*z;
+    st(nn,{x:(1-eOB(p))*120,o:cl(p*4)*cl((yn-6)/40)*cl((vis-66*z-6-yn)/40)})}})}}};
 };
 
 // 5. letreiro_destaque: frase "antes" riscada, faixa vermelha com letreiros correndo e a frase "depois", número em destaque
@@ -652,8 +667,10 @@ STG.innerHTML=SBC.map((c,i)=>`<div class="sb" data-i="${i}" style="left:0;width:
    <div id="sbar" style="display:inline-block;margin-top:24px;padding:14px 50px 10px;font-family:Manrope;font-weight:800;font-size:${V?96:82}px;letter-spacing:.16em;color:var(--ink)">${esc((CEN[0]&&CEN[0].banner&&CEN[0].banner.texto)||'URGENTE')}</div>
    <div class="mono" style="margin-top:26px;font-size:${V?34:30}px;color:#fff;letter-spacing:.3em">ÚLTIMA HORA${DATA?' · '+DATA.curta:''}</div></div>`;
 const SBS=[...STG.querySelectorAll('.sb')];
+const VINHETA=R.vinheta??!PAGO;
 function sting(t){
- if(t>S_END+.3){STG.style.display='none';return}STG.style.display='block';
+ // sem a vinheta em tela cheia (roteiro.vinheta false, o padrão do anúncio pago): a palavra-chave já no quadro 0
+ if(!VINHETA||t>S_END+.3){STG.style.display='none';return}STG.style.display='block';
  SBS.forEach((el,i)=>{const pin=eOC(P(t,i*.035,.22)),pout=eIC(P(t,S_END-.12+i*.03,.28));
   const x=lerp(-W*1.9,-W*.3,pin)+pout*W*2.1;el.style.transform=`translateX(${x}px) skewX(-22deg)`;el.style.zIndex=i;
   el.style.opacity=i===SBC.length-1?1:(1-pin*0)})

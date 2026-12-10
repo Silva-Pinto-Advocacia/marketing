@@ -60,6 +60,9 @@ CFOAB)".
 - `orgao.sigla` também escolhe o **tema de cor** (ver "Cores por órgão" abaixo); `"orgao": "PMERJ"` (só a
   sigla) também vale, mas aí não há brasão. `tema` (opcional) força outro tema ou acerta cores.
 - `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`.
+- `pronuncia` (opcional): `{"TRF1": "tê-érre-éfe um", "TJRN": "tê-jota-érre-ene"}`, como a voz deve dizer uma sigla
+  (ver "Pronúncia das siglas" abaixo). A fala continua com a sigla escrita.
+- `anuncio_pago` / `palavra_chave` (opcionais): o anúncio é pago e a palavra-chave abre o vídeo (ver "Anúncio pago").
 - `fontes` não aparece no vídeo: registra de onde vieram os fatos (regra abaixo).
 
 **Âncoras.** Todo campo `em`/`*_em` é uma palavra da fala daquela cena: `"oito"`, `"ao#1"` (2ª ocorrência),
@@ -80,7 +83,7 @@ assenta; `escala`, `giro`) ou `alarme` (treme e ganha um impacto na cor de alert
 | `gancho_carimbo` | `carimbo` {texto, em, racha_em, abre_em}, `titulo` (2 linhas), `selo` {texto, em} | a dor na abertura: brasão grande, carimbo vermelho que bate e racha |
 | `data_contador` | `kicker` {texto}, `calendario` {mes, de, ate, em}, `contador` {valor, em, rotulo, rotulo_em, bonecos}, `frase`, `martelo` {inicio_em, em, frase} | "ontem, 9 de dezembro, oito candidatos..." |
 | `cartoes_numeros` | `documento` {titulo, marca_em}, `cartoes` (1 ou 2) [{numero, rotulo, etiqueta, em, rotulo_em, seta_em, etiqueta_em}] | números por cargo/etapa sobre o comunicado |
-| `documento_marcatexto` | `documento` {titulo, marca_em, linha}, `frase` | o documento em destaque com marca-texto |
+| `documento_marcatexto` | `documento` {titulo, marca_em, linha, processo, processo_info, texto, marca, fonte}, `frase` | o documento em destaque com marca-texto; com `processo`, o número grande sob o título (ver "Número do processo") |
 | `linha_do_tempo` | `frase`, `linha_em`, `marcos` [{data, valor, em}], `total` {valor, de_em, em, frase} | datas com valores e o total que explode |
 | `total_explosao` | `frase_topo`, `total` {valor, de_em, em}, `frase` | só o número grande |
 | `comparacao_espera` | `manchete`, `esteira` {em, chega_em, destino}, `divide_em`, `esquerda` {titulo, em, trava_em, para_em, rotulo}, `direita` {titulo, em, titulo_em} | quem espera a banca x quem recupera a vaga |
@@ -107,10 +110,13 @@ Campos da raiz que ele usa (o outro molde ignora): `data` (`"2026-12-10"`, vai p
 | `abertura_plantao` | `banner` {texto}, `manchete` (linhas em tarjas, digitadas), `selo` {texto, em}, `cartao_em` | cartão do órgão (brasão, sigla, nome, local) e a pergunta da dor |
 | `manchete_digitada` | `chapeu` {texto, em}, `data` {dia, mes, em, rotulo}, `contador` {valor, em, rotulo, rotulo_em}, `manchete`, `rodape` {frase} | data em placas (split-flap), contador e manchete datilografada |
 | `painel_numeros` | `titulo` {texto}, `total` {valor, em, de_em, rotulo, rotulo_em}, `manchete`, `paineis` (1 a 3) [{numero, rotulo, etiqueta, em, rotulo_em, etiqueta_em}] | painéis de notícia com número, régua e etiqueta |
-| `pagina_diario_marcatexto` | `pagina` {titulo, subtitulo, selo, marcas [{em, linha, nota}]}, `frase` | página de jornal (ilustração) que rola e aproxima, marca-texto e nota em cada marca |
+| `pagina_diario_marcatexto` | `pagina` {titulo, subtitulo, selo, marcas [{em, linha, nota, nota_x}], processo, processo_rotulo, processo_alerta, processo_fonte}, `frase` | página de jornal (ilustração) que rola e aproxima, marca-texto e nota em cada marca; com `processo`, a tarja do número acima da página (ver "Número do processo") |
 | `letreiro_destaque` | `antes` (frase riscada), `risca_em`, `faixa` {texto}, `depois`, `numero` {valor, de_em, em, rotulo} | "a banca disse não / a Justiça mandou voltar": faixa com letreiros correndo e número |
 | `comparacao` | `manchete`, `divide_em`, `esquerda` {titulo, em, para_em, rotulo}, `direita` {titulo, em, titulo_em, rotulo}, `ou` | tela dividida: parado (cinza, ampulheta) x agora (quem voltou) |
 | `cartao_final` | `frase`, `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último**, igual ao do outro molde |
+
+`vinheta` (raiz, opcional): `false` tira a vinheta PLANTÃO em tela cheia do começo, e a abertura (palavra-chave,
+pergunta) já está na tela no quadro 0. É o padrão do anúncio pago (ver "Anúncio pago"); `"vinheta": true` a devolve.
 
 Linhas de frase aceitam `barra` (`branca`, `primaria`, `preta`, `destaque`, `nenhuma`) e o efeito `fx: "digita"`
 (máquina de escrever, com tique de tecla no som). `entrada`: `faixa`, `persiana`, `corte` ou `zoom`.
@@ -123,6 +129,56 @@ Linhas de frase aceitam `barra` (`branca`, `primaria`, `preta`, `destaque`, `nen
 **Cores.** Saem do mesmo `moldes/temas.json` do outro molde (ver "Cores por órgão" abaixo), escolhidas do mesmo
 jeito (`tema` > `orgao.sigla` > `padrao`). A cor `vermelho` das palavras vira a cor `alerta` do tema; a barra
 `primaria` é a cor da tarja do tema.
+
+## Anúncio pago: palavra-chave no primeiro quadro
+
+**Origem (10/12/2026).** Nos anúncios de heteroidentificação, o dono: "tem que ser rápido a gente falar
+heteroidentificação [...] essa palavra vem lá para os 3 segundos [...] tem que fazer com que ela venha logo de
+início". Vale para todo anúncio pago, nos dois moldes e nos que vierem.
+
+- **A palavra-chave (o concurso ou a etapa) é a PRIMEIRA palavra falada** e já está na tela no quadro 0:
+  "Heteroidentificação: vai aceitar uma eliminação injusta?", "PMERJ: vai aceitar a reprovação injusta?".
+- No roteiro: `"anuncio_pago": true` e `"palavra_chave": "Heteroidentificação"` (só `palavra_chave` já marca o
+  anúncio como pago; `"anuncio_pago": false` desliga). O comando para se a primeira palavra da fala não for a
+  palavra-chave.
+- O que o molde faz sozinho no anúncio pago: na 1ª cena, toda âncora na 1ª palavra **sem deslocamento** vale 2,5 s
+  antes dela, então o que entra nela (a linha da palavra-chave, a pergunta) já está assentado no quadro 0 (âncora com
+  deslocamento, como `"heteroidentificação+0.4"`, fica como está); e o `plantao_noticia_v1` sai sem a vinheta em tela
+  cheia (`vinheta` false). Ponha a palavra-chave na 1ª linha do `titulo`/`manchete` da 1ª cena e ancore nela as
+  linhas que devem estar na tela desde o início.
+- **Provocações do banco.** Todo anúncio pago leva uma provocação de **abertura** e uma **antes do convite final**,
+  sorteadas do banco de provocações do segundo cérebro (repositório `Silva-Pinto-Advocacia/segundo-cerebro`,
+  `banco/provocacoes.md`): sorteio aleatório (ninguém escolhe a dedo), sem repetir as usadas nos últimos 5 anúncios
+  (tabela "Usadas" de lá) nem o mesmo par; a de abertura reescrita com a palavra-chave na frente; a que não combina
+  com o assunto sai e sorteia de novo. Depois de usar, registre a linha na tabela "Usadas" do banco. Os limites do
+  banco valem (sem promessa de resultado, sem atributo pessoal de quem assiste, sem dizer que a decisão é nossa).
+
+## Pronúncia das siglas
+
+Um só mecanismo, no `fazer_narrado.py`: **a fala do roteiro tem a sigla escrita** ("TRF1", "PMERJ"), e é ela que
+aparece na legenda e serve de âncora; só o texto que vai ao ElevenLabs leva a forma falada, e as palavras faladas
+voltam a ser a sigla escrita na legenda.
+- Automático: as siglas do Rio em ERJ, pela regra do `SKILL.md` ("Pronúncia das siglas"): PMERJ = "Pemérje",
+  PCERJ = "Pecérje", CBMERJ = "Cebemérje", ALERJ = "Alérje".
+- `roteiro.pronuncia` para as outras: `{"TRF1": "tê-érre-éfe um", "TJRN": "tê-jota-érre-ene", "TJSP":
+  "tê-jota-ésse-pê"}` (as dos anúncios de heteroidentificação, 10/12/2026). A chave é uma palavra da fala, sem a
+  pontuação em volta; o valor pode ter mais de uma palavra. Também troca a regra automática; a sigla como valor
+  (`{"PMERJ": "PMERJ"}`) desliga a troca.
+- O comando mostra `pronúncia na voz: ...` antes de narrar. Sigla nova: ouça a prévia antes do vídeo.
+- Não escreva mais a sigla como se pronuncia na fala ("Pemérje"): ela sairia assim na legenda.
+
+## Número do processo
+
+Decisão citada no vídeo mostra o número do processo **grande e legível**, com o tribunal (pedido nos anúncios de
+heteroidentificação, 10/12/2026). Os campos são do documento da cena e valem nos dois moldes (o plantão aceita os do
+`dados_judiciais_v1` pelo `aceita`):
+- `dados_judiciais_v1`, `documento`: `processo` (o número, em mono, sob o título; o selo some), `processo_info`
+  (rótulo pequeno acima do número, ex. "Processo nº · 15/06/2026"), `texto` (o trecho da decisão no lugar das
+  linhas genéricas; texto longo encolhe), `marca` (trecho de `texto` que ganha o marca-texto em `marca_em`) e
+  `fonte` (linha no pé, ex. "Fonte: Migalhas, jun/2026").
+- `plantao_noticia_v1`, `pagina`: `processo` (tarja fixa acima da página, número grande), `processo_rotulo`
+  (ex. "TJRN · PROCESSO"), `processo_alerta` (ex. "AINDA CABE RECURSO", na cor de alerta) e `processo_fonte`.
+- Processo de terceiro: a regra "Nunca dizer que a decisão é do escritório" vale; o número é público e vem da fonte.
 
 ## Cores por órgão (temas)
 
@@ -257,8 +313,9 @@ só faça o merge dele depois da aprovação do dono.
   o cliente).
 - **Sem promessa de resultado**: "pode ser possível", "analisamos o seu caso individualmente"; nunca "garantido",
   "você vai voltar", "com certeza". A urgência vem do fato (data da prova), não de pressão.
-- Na fala, sem ano do concurso e sem nome de autoridade; siglas como o candidato fala e, se a voz soletrar,
-  escritas na fala como se pronunciam (`SKILL.md`). Na tela a sigla aparece escrita.
+- Na fala, sem ano do concurso e sem nome de autoridade; siglas como o candidato fala, escritas na fala, com a
+  pronúncia pelo mecanismo acima ("Pronúncia das siglas"). Na tela a sigla aparece escrita.
+- Anúncio pago: palavra-chave primeiro e provocações do banco (ver "Anúncio pago").
 - O brasão é sempre o do órgão de que a fala trata, e o vídeo não pode parecer comunicação oficial do órgão.
 - O cartão final com a logo oficial, o WhatsApp e o aviso do Provimento 205 fica sempre.
 - Entrega como nos reels: biblioteca "Vídeos do escritório" e, aprovado, envio ao Redes (`SKILL.md`, Fluxo 6 e 7),
