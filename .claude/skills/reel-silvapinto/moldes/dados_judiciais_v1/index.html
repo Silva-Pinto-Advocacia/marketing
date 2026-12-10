@@ -53,6 +53,11 @@ body{font-family:'Manrope',sans-serif;color:#fff}
 .doc .rule{position:absolute;left:60px;right:60px;top:140px;height:4px;background:var(--navy);opacity:.75}
 .dl{position:absolute;left:60px;height:15px;border-radius:8px;background:#B9B2A3}
 .hl{position:absolute;left:48px;height:40px;border-radius:6px;background:rgba(var(--hl),.78);mix-blend-mode:multiply;transform-origin:0 50%}
+.doc .pinfo{position:absolute;left:60px;top:160px;font-family:'Manrope',sans-serif;font-weight:800;font-size:25px;color:#4a5160;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.doc .proc{position:absolute;left:60px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:48px;line-height:1.1;color:var(--navy);letter-spacing:0;white-space:nowrap}
+.doc .dtx{position:absolute;left:60px;width:740px;font-family:'Manrope',sans-serif;font-weight:700;font-size:40px;line-height:1.36;color:#1d2433}
+.doc .dtx .mk{background-image:linear-gradient(rgba(var(--hl),.85),rgba(var(--hl),.85));background-repeat:no-repeat;background-size:0% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 4px;border-radius:4px}
+.doc .dfn{position:absolute;left:60px;bottom:26px;font-family:'Manrope',sans-serif;font-weight:700;font-size:24px;color:#4a5160}
 .docshade{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(180deg,rgba(5,7,13,0) 45%,rgba(5,7,13,.55) 100%)}
 .card{width:480px;height:590px;top:400px;border-radius:30px;background:linear-gradient(160deg,rgba(var(--card1),.97),rgba(var(--card2),.98));border:3px solid rgba(var(--drgb),.85);
  box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 40px rgba(var(--glow),.25), inset 0 0 60px rgba(var(--drgb),.08);overflow:hidden}
@@ -196,13 +201,17 @@ try{if(TPRE.original&&!SIMPLES.some(k=>TSOBRE[k]))T={...TEMA_ORIGINAL};
 window.TEMA={nome:TEMA_NOME,cores:T};
 const BRASAO=ORG.brasao?('/roteiro/'+ORG.brasao.split('/').map(encodeURIComponent).join('/')):'';
 const norm=s=>String(s).toLowerCase().replace(/[^a-zà-ú0-9]/g,'');
+// anúncio pago (roteiro.anuncio_pago, ou roteiro.palavra_chave sem "anuncio_pago": false): a palavra-chave é a 1ª
+// palavra falada e já está na tela no quadro 0. Na 1ª cena, a âncora na 1ª palavra sem deslocamento vale 2,5 s antes
+// dela (o que entra nela já está assentado no quadro 0); ver references/moldes.md, "Anúncio pago".
+const PAGO=R.anuncio_pago===true||(R.anuncio_pago!==false&&!!R.palavra_chave);
 // âncora: "palavra", "palavra#1" (2ª ocorrência na fala da cena), "palavra+0.14" / "palavra-0.05" (deslocamento em s)
 function A(k,spec,fb){
  if(spec===undefined||spec===null||spec===''){if(fb!==undefined)return fb;throw new Error(`cena ${k+1} (${CEN[k].tipo}): falta uma âncora`)}
  if(typeof spec==='number')return PS[k]+spec;
  const m=String(spec).trim().match(/^(.*?)(?:#(\d+))?([+-]\d*\.?\d+)?$/);
  const w=norm(m[1]),n=+(m[2]||0),off=+(m[3]||0);let c=0;
- for(const x of WD){if(x.p===k&&norm(x.w)===w){if(c===n)return x.s+off;c++}}
+ for(const x of WD){if(x.p===k&&norm(x.w)===w){if(c===n)return PAGO&&k===0&&!m[3]&&x===WD[0]?x.s-2.5:x.s+off;c++}}
  if(fb!==undefined)return fb;
  throw new Error(`cena ${k+1} (${CEN[k].tipo}): a âncora "${spec}" não está na fala`);
 }
@@ -331,13 +340,32 @@ TIPOS.data_contador=(k,c)=>{
 };
 
 // documento com marca-texto (usado sozinho ou atrás dos cartões)
-function docHTML(d,top){return `<div class="abs doc" data-r="doc" style="top:${top}px"><div class="dh" data-fit="560">${esc(d.titulo||'COMUNICADO')}</div><div class="seal"></div><div class="rule"></div>
-  <div class="hl" data-r="hl"></div><div data-r="dlines"></div><div class="docshade"></div></div>`}
-function docPost(g,k,d){const rd=rng(11);let h='';const ys=[];for(let i=0;i<13;i++){const y=180+i*34;const wd=i%5===4?280+rd()*160:480+rd()*180;h+=`<div class="dl" style="top:${y}px;width:${wd}px"></div>`;ys.push(y)}
+// opcionais: d.processo (o número do processo, grande, em mono sob o título), d.processo_info (rótulo pequeno acima
+// do número, ex. "Processo nº · 15/06/2026"), d.texto (o texto do documento no lugar
+// das linhas genéricas: citação ou resumo da decisão), d.marca (trecho de d.texto que ganha o marca-texto em d.marca_em),
+// d.fonte (linha pequena no pé, ex. "Fonte: Migalhas, jun/2026")
+function docHTML(d,top){
+ d={...d,processo_info:d.processo_info||d.processo_rotulo};  // processo_rotulo: o nome do campo no plantao_noticia_v1
+ let tx='';
+ if(d.texto){const t=String(d.texto),m=d.marca?t.indexOf(d.marca):-1;
+  tx=m<0?esc(t):esc(t.slice(0,m))+`<span class="mk" data-r="mk">${esc(d.marca)}</span>`+esc(t.slice(m+d.marca.length));
+  const ty=d.processo?(d.processo_info?274:238):176;tx=`<div class="dtx" data-r="dtx" style="top:${ty}px">${tx}</div>`}
+ // com texto o documento fica mais largo (860 em vez de 780), para o número do processo sair grande
+ return `<div class="abs doc" data-r="doc" style="top:${top}px${d.texto?';left:110px;width:860px':''}"><div class="dh" data-fit="${d.texto?740:d.processo?660:560}">${esc(d.titulo||'COMUNICADO')}</div>${d.processo?'':'<div class="seal"></div>'}<div class="rule"></div>
+  ${d.processo_info?`<div class="pinfo" data-fit="${d.texto?740:660}">${esc(d.processo_info)}</div>`:''}
+  ${d.processo?`<div class="proc" data-fit="${d.texto?740:660}" style="top:${d.processo_info?196:160}px">${esc(d.processo)}</div>`:''}
+  ${d.texto?tx:'<div class="hl" data-r="hl"></div><div data-r="dlines"></div>'}${d.fonte?`<div class="dfn">${esc(d.fonte)}</div>`:''}${d.texto?'':'<div class="docshade"></div>'}</div>`}
+function docPost(g,k,d){const doc=g('doc'),t0=B[k],th=A(k,d.marca_em,t0+1);
+ const mov=t=>{const pd=P(t,t0,.6);st(doc,{y:(1-eOC(pd))*300,r:lerp(-12,-3,eOC(pd))*(d.texto?.35:1)+Math.sin(t*.8)*(d.texto?.25:.6),s:1+(t-t0)*(d.texto?.003:.008),o:cl(pd*2)*(d.texto?1:.96)})};
+ if(d.texto){const mk=g('mk'),dtx=g('dtx');
+  // texto longo encolhe até caber entre a linha do processo e o pé
+  const lim=(d.fonte?640-70:640-30)-parseFloat(dtx.style.top);let fs=40;
+  document.querySelectorAll('.scene').forEach(s=>s.style.display='block');
+  while(dtx.offsetHeight>lim&&fs>24){fs-=1;dtx.style.fontSize=fs+'px'}
+  return t=>{mov(t);if(mk)mk.style.backgroundSize=`${eIO(P(t,th-.1,.6))*100}% 100%`}}
+ const rd=rng(11);let h='';const ys=[];for(let i=0;i<13;i++){const y=180+i*34;const wd=i%5===4?280+rd()*160:480+rd()*180;h+=`<div class="dl" style="top:${y}px;width:${wd}px"></div>`;ys.push(y)}
  g('dlines').innerHTML=h;const hl=g('hl');hl.style.top=(ys[Math.min(12,d.linha??5)]-12)+'px';hl.style.width='640px';
- const doc=g('doc'),t0=B[k],th=A(k,d.marca_em);
- return t=>{const pd=P(t,t0,.6);st(doc,{y:(1-eOC(pd))*300,r:lerp(-12,-3,eOC(pd))+Math.sin(t*.8)*.6,s:1+(t-t0)*.008,o:cl(pd*2)*.96});
-  const ph=P(t,th-.1,.45);hl.style.transform=`scaleX(${eIO(ph)})`}}
+ return t=>{mov(t);const ph=P(t,th-.1,.45);hl.style.transform=`scaleX(${eIO(ph)})`}}
 
 // 3. cartoes_numeros: 1 ou 2 cartões com número, categoria, seta e etiqueta (documento atrás, opcional)
 TIPOS.cartoes_numeros=(k,c)=>{

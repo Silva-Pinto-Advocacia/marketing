@@ -106,6 +106,70 @@ def falas(roteiro):
     return [c['fala'].strip() for c in roteiro['cenas']]
 
 
+_nucleo = lambda w: re.sub(r'^[^\wÀ-ú]+|[^\wÀ-ú]+$', '', w)
+
+# Pronúncia das siglas (SKILL.md, "Pronúncia das siglas"; a mesma regra do app/services/pronuncia.py do
+# silvapinto-comercial). As siglas do Rio em ERJ se leem como uma palavra, acento no "ÉR": PMERJ = "Pemérje",
+# PCERJ = "Pecérje", CBMERJ = "Cebemérje"; com vogal no começo, a sigla inteira é palavra (ALERJ = "Alérje").
+_LETRAS = {'B': 'be', 'C': 'ce', 'D': 'de', 'F': 'efe', 'G': 'ge', 'H': 'aga', 'J': 'jota', 'K': 'ca', 'L': 'ele',
+           'M': 'eme', 'N': 'ene', 'P': 'pe', 'Q': 'que', 'R': 'erre', 'S': 'esse', 'T': 'te', 'V': 've', 'W': 'dablio',
+           'X': 'xis', 'Y': 'ipsilon', 'Z': 'ze'}
+_SIGLA_ERJ = re.compile(r'([A-Z]{1,5})ERJ')
+
+
+def sigla_erj(w):
+    """A forma falada de uma sigla em ERJ ("PMERJ" -> "Pemérje"), ou None se a palavra não é uma delas."""
+    m = _SIGLA_ERJ.fullmatch(w)
+    if not m:
+        return None
+    c = m.group(1)
+    if any(x in 'AEIOU' for x in c):
+        return c[0] + c[1:].lower() + 'érje'
+    return (''.join(_LETRAS[x] for x in c[:-1]) + c[-1].lower() + 'érje').capitalize()
+
+
+def pronuncia(roteiro):
+    """Um só mecanismo para a voz dizer a sigla certa: a fala, a legenda e as âncoras ficam com a sigla ESCRITA
+    ("TRF1", "PMERJ") e só o texto que vai ao ElevenLabs leva a forma falada. Vale a regra das siglas em ERJ (acima)
+    para toda sigla da fala, e roteiro.pronuncia ({"TRF1": "tê-érre-éfe um"}) acrescenta ou troca: a chave é uma
+    palavra da fala, comparada sem a pontuação em volta (a mesma sigla como valor desliga a troca)."""
+    pr = {}
+    for f in falas(roteiro):
+        for w in f.split():
+            n = _nucleo(w)
+            if sigla_erj(n):
+                pr[n] = sigla_erj(n)
+    pr.update(roteiro.get('pronuncia') or {})
+    return {k: v.split() for k, v in pr.items() if v and v != k}
+
+
+def texto_falado(roteiro):
+    """As falas com cada sigla trocada pela forma falada (a pontuação em volta fica)."""
+    pr = pronuncia(roteiro)
+    out = []
+    for w in ' '.join(falas(roteiro)).split():
+        n = _nucleo(w)
+        out.append(w.replace(n, ' '.join(pr[n]), 1) if n in pr else w)
+    return ' '.join(out)
+
+
+def checar_anuncio_pago(roteiro):
+    """Anúncio pago (roteiro.anuncio_pago, ou roteiro.palavra_chave sem "anuncio_pago": false): a palavra-chave
+    (concurso ou etapa) é a PRIMEIRA palavra falada (references/moldes.md, "Anúncio pago")."""
+    pago = roteiro.get('anuncio_pago', bool(roteiro.get('palavra_chave')))
+    if not pago:
+        return False
+    ch = (roteiro.get('palavra_chave') or '').split()
+    fs = falas(roteiro)
+    if ch and fs:
+        norm = lambda x: re.sub(r'[^\wÀ-ú]', '', x.lower())
+        primeira = fs[0].split()[0] if fs[0].split() else ''
+        if norm(primeira) != norm(ch[0]):
+            sys.exit(f'anúncio pago: a primeira palavra falada tem de ser a palavra-chave "{roteiro["palavra_chave"]}" '
+                     f'(a fala começa com "{primeira}"). Ex.: "{roteiro["palavra_chave"]}: vai aceitar...?"')
+    return True
+
+
 def _ssl_ctx():
     for c in (os.environ.get('SSL_CERT_FILE'), os.environ.get('REQUESTS_CA_BUNDLE'), '/root/.ccr/ca-bundle.crt'):
         if c and os.path.exists(c):
@@ -116,7 +180,7 @@ def _ssl_ctx():
 def narrar(roteiro, molde, adir):
     """ElevenLabs com timestamps. A chave NÃO fica aqui: o proxy de rede injeta o xi-api-key verdadeiro."""
     voz = {**VOZ_PADRAO, **molde.get('voz', {}), **roteiro.get('voz', {})}
-    texto = ' '.join(falas(roteiro))
+    texto = texto_falado(roteiro)
     corpo = {'text': texto, 'model_id': voz['model_id'],
              'voice_settings': {'stability': voz['stability'], 'similarity_boost': voz['similarity_boost'], 'speed': voz['speed']}}
     (adir / 'req.json').write_text(json.dumps(corpo, ensure_ascii=False), encoding='utf-8')
@@ -190,6 +254,18 @@ def cortar_silencios(raw, al, roteiro, adir):
         if not cur:
             ws = a
         cur += ch; pe = b
+    # siglas faladas de outro jeito (pronuncia): as palavras faladas ("tê-érre-éfe", "um") voltam a ser uma palavra escrita ("TRF1")
+    pr = pronuncia(roteiro)
+    if pr:
+        escritas = [w for f in falas(roteiro) for w in f.split()]
+        juntas, i = [], 0
+        for w in escritas:
+            n = len(pr.get(_nucleo(w), [None]))
+            grupo = words[i:i + n]; i += n
+            if not grupo:
+                break
+            juntas.append({'w': w if n > 1 or _nucleo(w) in pr else grupo[0]['w'], 's': grupo[0]['s'], 'e': grupo[-1]['e']})
+        words = juntas + words[i:]
     # cada palavra recebe a cena da fala de onde veio
     esperado = [(k, w) for k, f in enumerate(falas(roteiro)) for w in f.split()]
     if len(esperado) != len(words):
@@ -261,6 +337,12 @@ def main():
     t_ini = time.time()
     roteiro_path = Path(args.roteiro).resolve()
     roteiro = json.loads(roteiro_path.read_text(encoding='utf-8'))
+    if checar_anuncio_pago(roteiro):
+        log(f'anúncio pago: palavra-chave "{roteiro.get("palavra_chave", "")}" na 1ª palavra e na tela no quadro 0'
+            + ('' if roteiro.get('palavra_chave') else ' (sem palavra_chave no roteiro: não conferida)'))
+    pr = pronuncia(roteiro)
+    if pr:
+        log('pronúncia na voz: ' + ', '.join(f'{k} = "{" ".join(v)}"' for k, v in pr.items()))
     out = Path(args.saida).resolve(); out.mkdir(parents=True, exist_ok=True)
     adir = out / 'audio'; adir.mkdir(exist_ok=True)
     br = orgao_de(roteiro).get('brasao')
