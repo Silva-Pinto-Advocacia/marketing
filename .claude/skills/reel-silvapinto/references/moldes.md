@@ -1,0 +1,181 @@
+# Biblioteca de moldes (vídeo narrado, sem gravação)
+
+Anúncio ou reel **sem o Casil na câmera**: a voz dele (clone CASIL no ElevenLabs) narra um roteiro e a tela
+é toda motion graphics (números, datas, documento, brasão), no padrão do escritório. Cada **molde** é uma
+composição pronta, que recebe o roteiro de um assunto novo e sai com o mesmo acabamento.
+
+**Origem (10/12/2026).** O primeiro molde é o anúncio da PC PR sobre os candidatos que voltaram ao concurso
+por ordem judicial. O dono aprovou em 10/12/2026 ("Eu gostei bastante desse vídeo") e pediu "uma biblioteca
+de moldes e sortear aleatoriamente": cada vídeo novo sai de um molde sorteado, para os anúncios não ficarem
+todos iguais.
+
+## Quando usar
+
+- "Faz um vídeo narrado", "anúncio sem gravação", "com a minha voz", "motion", "igual ao da PC PR".
+- Notícia com números e datas oficiais (convocação, retorno por decisão judicial, resultado, prazo) que precisa
+  sair rápido, sem esperar gravação.
+
+Com gravação dele, o fluxo continua o do `SKILL.md` (reel editado). O clone em vídeo do HeyGen também continua
+valendo quando ele quiser aparecer.
+
+## Estrutura
+
+```
+moldes/
+  dados_judiciais_v1/          # um molde = uma pasta
+    molde.json                 # manifesto: id, nome, descrição, tipos_de_cena, formatos, aprovado_em...
+    index.html                 # a composição (HTML/CSS/JS), toda guiada pelo roteiro
+    exemplo/roteiro.json       # roteiro de exemplo (o anúncio da PC PR aprovado)
+    exemplo/brasao_pcpr.png    # brasão usado pelo exemplo
+scripts/narrado/
+  fazer_narrado.py             # o comando único (narração, som, render, mixagem, folha)
+  render.js                    # Playwright: eventos, prévia e vídeo (quadros divididos entre Chromiums)
+  som.py                       # whoosh, impactos e tiques nos tempos que a página informa
+```
+
+A logo, as fontes e os ícones vêm de `assets/` da skill (não são copiados para o molde). O que é do assunto
+(textos, números, datas, órgão, brasão, ordem das cenas, frases cinéticas) vem só do `roteiro.json`. O que é fixo
+fica no molde: logo oficial (`assets/brand/logo_lockup.png`) no canto e no cartão final, WhatsApp (21)
+99399-6262 / wa.me/5521993996262 e o aviso "OAB/RJ 189.781 · Conteúdo informativo (Provimento 205/2021 do
+CFOAB)".
+
+## O roteiro.json
+
+```json
+{
+  "id": "pcpr_retornos_judiciais_2026-12-10",
+  "titulo": "Eliminado da PC PR? A Justiça já está devolvendo candidatos ao concurso",
+  "orgao": {"sigla": "PC PR", "nome": "Polícia Civil do Paraná", "brasao": "brasao_pcpr.png"},
+  "fontes": ["a publicação oficial de onde saiu cada número e data"],
+  "cenas": [ {"tipo": "gancho_carimbo", "fala": "Foi eliminado da Polícia Civil do Paraná? Presta atenção.", ...}, ... ]
+}
+```
+
+- `fala` de cada cena é o que a voz lê. A narração é **uma** chamada com as falas juntas; os timestamps por
+  caractere do ElevenLabs dão o tempo de cada palavra e cada palavra fica na cena da fala de onde veio. A cena
+  começa 0,22 s antes da sua primeira palavra.
+- `orgao.brasao` é relativo à pasta do roteiro (PNG com fundo transparente, ver `pipeline.md`, "Logo do órgão").
+- `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`.
+- `fontes` não aparece no vídeo: registra de onde vieram os fatos (regra abaixo).
+
+**Âncoras.** Todo campo `em`/`*_em` é uma palavra da fala daquela cena: `"oito"`, `"ao#1"` (2ª ocorrência),
+`"2+0.42"` ou `"polícia-0.05"` (deslocamento em segundos). Acento e pontuação não importam. Âncora que não está
+na fala para o render com a cena e a palavra.
+
+**Frases cinéticas** (`titulo`, `frase`, `manchete`...): lista de linhas, cada linha uma lista de palavras
+`{"t": "PC PR?", "em": "paraná", "cor": "ouro", "fx": "bate", "escala": 2.6, "giro": -6}`.
+`cor`: `branco` (padrão), `ouro`, `vermelho`, `cinza`. `fx`: `sobe` (padrão; `dy` = distância), `bate` (entra
+grande e assenta; `escala`, `giro`) ou `alarme` (treme e ganha um impacto vermelho). Uma linha também pode ser
+`{"tam": 140, "mt": -20, "palavras": [...]}`. Texto maior que o espaço encolhe sozinho.
+
+### Tipos de cena do `dados_judiciais_v1`
+
+| tipo | campos | uso |
+|---|---|---|
+| `gancho_carimbo` | `carimbo` {texto, em, racha_em, abre_em}, `titulo` (2 linhas), `selo` {texto, em} | a dor na abertura: brasão grande, carimbo vermelho que bate e racha |
+| `data_contador` | `kicker` {texto}, `calendario` {mes, de, ate, em}, `contador` {valor, em, rotulo, rotulo_em, bonecos}, `frase`, `martelo` {inicio_em, em, frase} | "ontem, 9 de dezembro, oito candidatos..." |
+| `cartoes_numeros` | `documento` {titulo, marca_em}, `cartoes` (1 ou 2) [{numero, rotulo, etiqueta, em, rotulo_em, seta_em, etiqueta_em}] | números por cargo/etapa sobre o comunicado |
+| `documento_marcatexto` | `documento` {titulo, marca_em, linha}, `frase` | o documento em destaque com marca-texto |
+| `linha_do_tempo` | `frase`, `linha_em`, `marcos` [{data, valor, em}], `total` {valor, de_em, em, frase} | datas com valores e o total que explode |
+| `total_explosao` | `frase_topo`, `total` {valor, de_em, em}, `frase` | só o número grande |
+| `comparacao_espera` | `manchete`, `esteira` {em, chega_em, destino}, `divide_em`, `esquerda` {titulo, em, trava_em, para_em, rotulo}, `direita` {titulo, em, titulo_em} | quem espera a banca x quem recupera a vaga |
+| `contagem_regressiva` | `kicker` {texto, em}, `data` {dia, mes, de_em, em}, `risca_em`, `frase` | prazo: dias riscados até a data |
+| `cartao_final` | `frase`, `logo_em`, `linha_em`, `botao_em`, `link_em` | **obrigatório e por último**: logo, WhatsApp e aviso da OAB |
+
+Toda cena aceita `entrada` (`zoom`, `whip`, `whipUp`, `glitch`) e `vermelho` (0 a 1, o tom vermelho do fundo).
+O exemplo completo, com todos os campos, é `moldes/dados_judiciais_v1/exemplo/roteiro.json`.
+
+## O comando
+
+```bash
+SK=<caminho da skill>
+python3 $SK/scripts/narrado/fazer_narrado.py roteiro.json --saida DIR --previa          # 1º: prévia (PNGs + folha)
+python3 $SK/scripts/narrado/fazer_narrado.py roteiro.json --saida DIR --audio DIR/audio/resp.json   # 2º: vídeo, sem pagar a voz de novo
+```
+
+| opção | uso |
+|---|---|
+| `--molde auto` \| `<id>` | `auto` (padrão) sorteia; um id fixa o molde (quando o dono pedir um look) |
+| `--formatos 9x16,4x5` | 9:16 1080x1920 (Reels, Stories) e 4:5 1080x1350 (feed); 30 fps |
+| `--previa` | só PNGs e a folha de contatos (`<id>_<formato>_folha.png`), sem o render completo |
+| `--audio` | reaproveita a narração: o `resp.json` do ElevenLabs, ou `raw.mp3` com `--alinhamento align.json` |
+| `--tempos` | instantes da prévia/folha (padrão: 3 por cena) |
+| `--paginas` | Chromiums em paralelo (padrão 3) |
+| `--semente` | fixa o sorteio |
+
+O que ele faz: narração no ElevenLabs (`/v1/text-to-speech/<voz>/with-timestamps`, voz CASIL
+`NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8; a chave é
+injetada pelo proxy de rede no `xi-api-key`, **nunca** escreva a chave em arquivo ou comando) → corta silêncios
+acima de 0,35 s (deixa 0,15 s de cada lado) e normaliza em -16 LUFS → palavras com tempo → a página informa os
+instantes de troca de cena, impacto e tique → `som.py` gera os efeitos e mixa com limitador → render quadro a
+quadro → MP4 H.264 High yuv420p (CRF 17, teto 10 Mb/s) + AAC 48 kHz 192k, `+faststart` → folha de contatos do
+MP4. Em `DIR/audio/` ficam `resp.json`, `raw.mp3`, `align.json`, `words.json`, `events.json`, `narr.wav`,
+`sfx.wav` e `mix.wav`.
+
+Sempre a prévia antes do vídeo, com a folha conferida (texto cortado, número errado, brasão do órgão certo).
+A prévia já gera a narração; o vídeo vem com `--audio DIR/audio/resp.json`, sem custo de voz.
+
+**Tempo de render** (anúncio da PC PR, 42 s, 1263 quadros a 1080x1920): antes, um Chromium com
+`page.screenshot` levava 0,88 s por quadro (~18 min para o 9:16). Agora a captura é pelo CDP
+(`Page.captureScreenshot` com `optimizeForSpeed`, o mesmo PNG sem perda, 2,7x mais rápida) e os quadros são
+divididos em blocos contínuos, um Chromium e um ffmpeg por bloco, emendados sem recodificar. Abas no mesmo
+navegador quase não ganham (dividem o processo de composição); acima de 3 Chromiums numa máquina de 4 núcleos
+também não. Medido em 10/12/2026, na mesma máquina (4 núcleos): o 9:16 completo saiu em **2 min 34 s** de render
+(0,12 s por quadro) e **2 min 47 s** com mixagem e folha, contra ~19 min antes (17 min 53 s de quadros + ~1 min 20 s
+de recodificação final, que agora não existe: o vídeo já sai na qualidade final e a mixagem só copia). Prévia de 18
+quadros: ~20 s.
+
+## O sorteio
+
+- **Aptos**: os moldes cujo `tipos_de_cena` cobre todos os tipos do roteiro e cujas exigências (`exige`: última
+  cena `cartao_final`, brasão do órgão) o roteiro cumpre. Nenhum apto: o comando para e diz o que falta em cada um.
+- **Não repetir o último**: lê o histórico; se houver mais de um apto, tira o molde do último vídeo e sorteia
+  entre os outros (`random.SystemRandom`, ou `--semente`). Com um só apto, usa ele.
+- **Histórico**: `~/.cache/reel-silvapinto/moldes_historico.json` (até 50 entradas: quando, molde, roteiro,
+  saída, tempos), mudável com `--historico`. Só o vídeo completo entra no histórico; a prévia não conta, para a
+  prévia e o vídeo do mesmo roteiro saírem do mesmo molde (use `--molde <id>` no vídeo se a prévia foi sorteada
+  entre vários). Cada saída guarda o seu `molde_usado.json` com o molde e como foi escolhido.
+- Na entrega, diga qual molde saiu ("molde dados_judiciais_v1, sorteado entre 2").
+
+Enquanto a biblioteca tem um molde só, o sorteio sempre cai nele; ele passa a variar quando entrar o segundo.
+
+## Como acrescentar um molde
+
+1. Faça o vídeo novo como peça única e mostre ao dono. Só entra na biblioteca **depois da aprovação dele**.
+2. Crie `moldes/<id>_v1/` (id curto em minúsculas; versão nova de um look = `_v2`, o antigo fica).
+3. `index.html`: parta de um molde existente. O contrato com o `render.js`:
+   - lê `window.ROTEIRO` e `window.WORDS` (palavras `{w, s, e, p}`, `p` = índice da cena), e `?w=&h=` na URL;
+   - expõe `window.READY` (promessa: `true` pronto, `false` com o motivo em `window.ERRO`), `window.DUR`
+     (duração em s), `window.setTime(t)` (desenha o instante t, sem depender do quadro anterior) e
+     `window.EVENTS` (`{B, imp: [{t, forte}], ticks: [{t, g}], dur}` para o som);
+   - marca e fontes por `/assets/...`; o brasão do órgão por `/roteiro/<orgao.brasao>`;
+   - mantém as partes fixas (logo oficial, WhatsApp, aviso da OAB) e a legenda palavra a palavra.
+   Reaproveite os nomes de tipo de cena que já existem quando a cena tiver o mesmo papel e campos: é isso que
+   deixa um roteiro servir em mais de um molde e o sorteio funcionar.
+4. `molde.json`: `id`, `nome`, `descricao`, `tipos_de_cena`, `exige`, `formatos`, `fps`, `voz`, `partes_fixas`,
+   `adicionado_em`, `aprovado_em`, `aprovado_por` (a frase dele) e `exemplo`.
+5. `exemplo/roteiro.json` com o vídeo aprovado. Confira com `--previa --audio` (sem gastar voz) que o exemplo
+   sai igual ao aprovado; não suba MP4 nem prévias para o repositório.
+6. Registre aqui embaixo, em "Moldes", com a data e a frase da aprovação.
+
+## Regras (valem para todo roteiro)
+
+- **Fatos só de fonte oficial** (diário oficial, edital, comunicado da banca, site do órgão, decisão publicada):
+  cada número e data do roteiro tem a fonte em `fontes`. Sem fonte, não entra.
+- **Nunca dizer que a decisão é do escritório** quando não for: "a Justiça devolveu", "por ordem judicial", nunca
+  "nós conseguimos" para processo de terceiro. Vitória de cliente nosso segue `SKILL.md` (destaque sem identificar
+  o cliente).
+- **Sem promessa de resultado**: "pode ser possível", "analisamos o seu caso individualmente"; nunca "garantido",
+  "você vai voltar", "com certeza". A urgência vem do fato (data da prova), não de pressão.
+- Na fala, sem ano do concurso e sem nome de autoridade; siglas como o candidato fala e, se a voz soletrar,
+  escritas na fala como se pronunciam (`SKILL.md`). Na tela a sigla aparece escrita.
+- O brasão é sempre o do órgão de que a fala trata, e o vídeo não pode parecer comunicação oficial do órgão.
+- O cartão final com a logo oficial, o WhatsApp e o aviso do Provimento 205 fica sempre.
+- Entrega como nos reels: biblioteca "Vídeos do escritório" e, aprovado, envio ao Redes (`SKILL.md`, Fluxo 6 e 7),
+  com a copy do anúncio tirada da fala.
+
+## Moldes
+
+| id | aprovado em | look | cenas |
+|---|---|---|---|
+| `dados_judiciais_v1` | 10/12/2026 ("Eu gostei bastante desse vídeo") | azul-noite com grade e partículas douradas, carimbo, calendário, contadores, documento com marca-texto, linha do tempo, tela dividida, contagem regressiva; transições zoom/chicote/glitch e som | os 9 tipos da tabela acima |

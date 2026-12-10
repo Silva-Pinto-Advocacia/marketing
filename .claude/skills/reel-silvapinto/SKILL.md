@@ -1,6 +1,6 @@
 ---
 name: reel-silvapinto
-description: Edita vídeos curtos verticais (reels, shorts, stories) do Dr. Casil / Silva Pinto Advocacia a partir de uma gravação dele falando para a câmera, no estilo aprovado pelo escritório - legendas palavra a palavra, cortes de pausa, jump cuts com troca de enquadramento, zoom-hits, textos cinéticos dourados, infográficos na base e encerramento com WhatsApp. Use SEMPRE que o usuário pedir para editar, cortar, montar, legendar, "dar um trato", deixar dinâmico ou publicar um vídeo, reel, short, story ou "esse vídeo" (link do Drive, Google Photos, YouTube ou arquivo), mesmo sem dizer a palavra "reel", e também quando pedir para analisar o estilo de um vídeo de referência ou ajustar um reel já feito. Use também quando ele pedir pauta, roteiro, gancho ou ideia de vídeo, ou perguntar o que gravar, como gravar ou como publicar um reel.
+description: Edita vídeos curtos verticais (reels, shorts, stories) do Dr. Casil / Silva Pinto Advocacia a partir de uma gravação dele falando para a câmera, no estilo aprovado pelo escritório - legendas palavra a palavra, cortes de pausa, jump cuts com troca de enquadramento, zoom-hits, textos cinéticos dourados, infográficos na base e encerramento com WhatsApp. Use SEMPRE que o usuário pedir para editar, cortar, montar, legendar, "dar um trato", deixar dinâmico ou publicar um vídeo, reel, short, story ou "esse vídeo" (link do Drive, Google Photos, YouTube ou arquivo), mesmo sem dizer a palavra "reel", e também quando pedir para analisar o estilo de um vídeo de referência ou ajustar um reel já feito. Use também quando ele pedir pauta, roteiro, gancho ou ideia de vídeo, ou perguntar o que gravar, como gravar ou como publicar um reel. Use também para vídeo narrado sem gravação (anúncio com a voz dele em motion graphics, pela biblioteca de moldes sorteados).
 ---
 
 # Reels Silva Pinto
@@ -35,6 +35,10 @@ Leia antes de começar:
 - `references/roteiro.md`: a pauta, a estrutura de 30 a 60 s, a gravação e a publicação, com os
   números da comparação com 14 concorrentes (setembro de 2026). É o guia do Casil para gravar; use
   para conferir a pauta antes de editar e para responder pedidos de roteiro.
+- `references/moldes.md`: **vídeo narrado / anúncio sem gravação → moldes.** A voz dele (CASIL, ElevenLabs) narra
+  um `roteiro.json` e a tela é toda motion graphics, a partir de uma biblioteca de moldes sorteados (o 1º,
+  `dados_judiciais_v1`, é o anúncio da PC PR aprovado em 10/12/2026: "uma biblioteca de moldes e sortear
+  aleatoriamente"). Um comando: `scripts/narrado/fazer_narrado.py roteiro.json --saida DIR [--previa]`.
 
 ## Quando o dono gera o clone no app do HeyGen (09/10/2026)
 
@@ -306,6 +310,8 @@ encerramento (já embutido em `comp_reel.html`).
   de cada bloco (o Reels inteiro em até 60 s), o título, a sugestão de capa (emoção, metáfora, carreira,
   brasão) e o filtro editorial (§12) conferido. Modelo: `examples/guia_atencao/pacote_psicotecnico_pmerj2014.md`.
 
+- "Faz um vídeo narrado / um anúncio sem gravação / com a minha voz": `references/moldes.md` (roteiro.json com as
+  cenas e as falas, prévia, depois o vídeo com `--audio` para não pagar a voz de novo).
 - "Analisa o estilo desse vídeo": `scripts/analyze_ref.py` (ver pipeline.md) e atualizar
   `references/estilo.md` com os números medidos.
 - "Muda só X no reel": editar o `config.json` do projeto, rodar `build_timeline.py` e renderizar só o
