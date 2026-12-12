@@ -156,8 +156,9 @@ Saíram da medição dos posts do escritório e dos concorrentes; o porquê est�
   assim na fala. Só a fala muda: legenda, título e copy continuam com a sigla escrita, e a edição devolve
   "Pemérje"/"Pemérgi" para "PMERJ" na legenda (`corrigir_siglas_faladas`). Sigla nova que fuja da regra: teste na
   voz do clone antes e registre em `FALADAS`. No vídeo narrado (moldes), a fala do roteiro fica com a sigla escrita e
-  o `fazer_narrado.py` aplica a mesma regra só no texto da voz, com `roteiro.pronuncia` para as outras siglas
-  (`references/moldes.md`, "Pronúncia das siglas").
+  a voz do ElevenLabs diz a forma aprovada pelo dicionário de pronúncia da conta ("Silva Pinto — siglas",
+  `moldes/pronuncia.json`), com `roteiro.pronuncia` para as outras siglas (`references/moldes.md`, "Pronúncia das
+  siglas").
 - **Prova na tela.** Decisão, edital, gabarito ou trecho de sentença entram como `insert`; a questão do
   caderno entra como cena `prova` em tela cheia (marca-texto, círculo, seta e carimbo na palavra dita, ver
   estilo.md §12). Se ele citar um documento que não veio junto, pedir o arquivo. Nunca questão inventada

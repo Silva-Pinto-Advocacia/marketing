@@ -15,8 +15,10 @@ e um acorde maior no cartão final.
 
 Uso como módulo: gerar_sfx(eventos, 'sfx.wav'); mixar('narr.wav', 'sfx.wav', 'mix.wav').
 """
+import re
 import subprocess
 import wave
+from pathlib import Path
 
 import numpy as np
 
@@ -394,8 +396,42 @@ def _sfx_prova(ev, saida):
     _grava(out, saida)
 
 
-def mixar(narr, sfx, saida):
-    """Narração (já em -16 LUFS) + efeitos, com limitador para não estourar."""
+def medir(f):
+    """Loudness integrado (LUFS) e pico real (dBTP) de um arquivo de som (EBU R128, filtro ebur128 do ffmpeg)."""
+    err = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', str(f), '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    resumo = err[err.rfind('Summary:'):]
+    i = float(re.search(r'I:\s+(-?[\d.]+|-inf) LUFS', resumo).group(1))
+    tp = float(re.search(r'True peak:\s+Peak:\s+(-?[\d.]+|-inf) dBFS', resumo).group(1))
+    return {'I': i, 'TP': tp}
+
+
+ALVO_LUFS, TETO_TP = -16.0, -1.5
+
+
+def mixar(narr, sfx, saida, normalizar=False):
+    """Narração (já em -16 LUFS) + efeitos, com limitador para não estourar. Com normalizar (a masterização), a mistura
+    é levada a ALVO_LUFS com pico real <= TETO_TP: ganho medido e limitador com a latência compensada (alimiter
+    latency=1), então nenhuma amostra sai do lugar. Devolve a medida final {I, TP}."""
+    if not normalizar:
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(narr), '-i', str(sfx), '-filter_complex',
+                        '[0:a][1:a]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.89:level=false[a]',
+                        '-map', '[a]', '-ar', '48000', '-ac', '2', str(saida)], check=True)
+        return medir(saida)
+    bruto = Path(saida).with_name(Path(saida).stem + '_soma.wav')
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(narr), '-i', str(sfx), '-filter_complex',
-                    '[0:a][1:a]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.89:level=false[a]',
-                    '-map', '[a]', '-ar', '48000', '-ac', '2', str(saida)], check=True)
+                    '[0:a][1:a]amix=inputs=2:normalize=0:duration=longest[a]', '-map', '[a]', '-ar', '48000', '-ac', '2',
+                    '-c:a', 'pcm_f32le', str(bruto)], check=True)
+    ganho, teto = ALVO_LUFS - medir(bruto)['I'], TETO_TP - 0.7
+    for _ in range(4):
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(bruto), '-af',
+                        f'volume={ganho:.2f}dB,alimiter=limit={10 ** (teto / 20):.4f}:attack=5:release=60:level=false:latency=1',
+                        '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', str(saida)], check=True)
+        m = medir(saida)
+        if m['TP'] <= TETO_TP and abs(m['I'] - ALVO_LUFS) <= 0.5:
+            break
+        if m['TP'] > TETO_TP:
+            teto -= m['TP'] - TETO_TP + 0.2
+        ganho += ALVO_LUFS - m['I']
+    bruto.unlink()
+    return m

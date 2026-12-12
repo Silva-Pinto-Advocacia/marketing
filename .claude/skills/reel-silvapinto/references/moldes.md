@@ -64,8 +64,10 @@ CFOAB)".
 - `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`, `style`,
   `aquecimento` (frase dita antes e cortada) e `texto_anterior` (o `previous_text`). `"aquecimento": false` ou
   `"texto_anterior": false` desliga um deles; `"voz": false` desliga os dois (ver "Voz: versão E").
-- `pronuncia` (opcional): `{"TRF1": "tê-érre-éfe um", "TJRN": "tê-jota-érre-ene"}`, como a voz deve dizer uma sigla
-  (ver "Pronúncia das siglas" abaixo). A fala continua com a sigla escrita.
+  `"dicionario": false` tira o dicionário de pronúncia da conta e `"masterizacao": false` tira a masterização da voz
+  (ver "Pronúncia das siglas" e "Voz: masterização"); os dois continuam ligados com `"voz": false`.
+- `pronuncia` (opcional): `{"22.729": "vinte e dois mil setecentos e vinte e nove"}`, como a voz deve dizer uma sigla
+  ou um número que o dicionário da conta não tem, ou outra forma só para este roteiro (ver "Pronúncia das siglas" abaixo). A fala continua com a sigla escrita.
 - `anuncio_pago` / `palavra_chave` (opcionais): o anúncio é pago e a palavra-chave abre o vídeo (ver "Anúncio pago").
 - `fontes` não aparece no vídeo: registra de onde vieram os fatos (regra abaixo).
 
@@ -269,17 +271,40 @@ início". Vale para todo anúncio pago, em todos os moldes.
 
 ## Pronúncia das siglas
 
-Um só mecanismo, no `fazer_narrado.py`: **a fala do roteiro tem a sigla escrita** ("TRF1", "PMERJ"), e é ela que
-aparece na legenda e serve de âncora; só o texto que vai ao ElevenLabs leva a forma falada, e as palavras faladas
-voltam a ser a sigla escrita na legenda.
-- Automático: as siglas do Rio em ERJ, pela regra do `SKILL.md` ("Pronúncia das siglas"): PMERJ = "Pemérje",
-  PCERJ = "Pecérje", CBMERJ = "Cebemérje", ALERJ = "Alérje".
-- `roteiro.pronuncia` para as outras: `{"TRF1": "tê-érre-éfe um", "TJRN": "tê-jota-érre-ene", "TJSP":
-  "tê-jota-ésse-pê"}` (as dos anúncios de heteroidentificação, 10/12/2026). A chave é uma palavra da fala, sem a
-  pontuação em volta; o valor pode ter mais de uma palavra. Também troca a regra automática; a sigla como valor
-  (`{"PMERJ": "PMERJ"}`) desliga a troca.
-- O comando mostra `pronúncia na voz: ...` antes de narrar. Sigla nova: ouça a prévia antes do vídeo.
-- Não escreva mais a sigla como se pronuncia na fala ("Pemérje"): ela sairia assim na legenda.
+**A fala do roteiro tem a sigla escrita** ("TRF1", "PMERJ"): é ela que aparece na legenda e serve de âncora. A voz
+diz a forma aprovada por dois caminhos, nesta ordem:
+
+1. **Dicionário de pronúncia da conta ElevenLabs** (o dono aprovou em 12/12/2026, no lugar de escrever a sigla "do
+   jeito que se fala" no texto): "Silva Pinto — siglas", id `zBRpTCoyXtRiMDRozXav`, versão `Yi3YHyhSpHYSRVt2U5fD`,
+   regras `alias` (funcionam no `eleven_multilingual_v2`, que diferencia maiúsculas e só troca a palavra inteira).
+   Os ids e as regras estão em `moldes/pronuncia.json`; toda narração manda `pronunciation_dictionary_locators` com
+   eles. O texto e o alinhamento por caractere voltam com a sigla escrita (a troca acontece dentro do ElevenLabs),
+   então legenda e âncoras não mudam. Regras (só siglas com pronúncia já aprovada):
+
+   | sigla | a voz diz | de onde veio |
+   |---|---|---|
+   | PMERJ, PCERJ, CBMERJ | Pemérje, Pecérje, Cebemérje | regra das siglas em ERJ (`SKILL.md`), o dono 09/10/2026 |
+   | ALERJ, UERJ | Alérje, Uérje | idem |
+   | PM | Pê-Ême | anúncios PM Espírito Santo, 11/12/2026 |
+   | CBM, TCE | cê-bê-ême, tê-cê-é | anúncios CBM e TCE Maranhão, 10/12/2026 |
+   | TRF1, TJRN, TJSP | tê-érre-éfe um, tê-jota-érre-ene, tê-jota-ésse-pê | anúncios de heteroidentificação, 10/12/2026 |
+
+   Sigla aprovada nova: acrescente a regra no dicionário da conta (cada mudança gera uma versão nova; o
+   `pronunciation_dictionaries_write` não está na chave do proxy, então use o conector ElevenLabs ou o site), troque
+   `version_id` e acrescente a linha em `moldes/pronuncia.json` e nesta tabela.
+2. **Troca no texto** (só o texto que vai ao ElevenLabs; as palavras faladas voltam a ser a sigla escrita na
+   legenda): as siglas do Rio em ERJ que o dicionário não tem, pela regra do `SKILL.md` ("DPERJ" = "Depérje"), e
+   `roteiro.pronuncia`, por roteiro (`{"22.729": "vinte e dois mil setecentos e vinte e nove"}`, ou uma sigla aprovada
+   que ainda não entrou no dicionário). A chave é uma palavra da fala, sem a pontuação
+   em volta; o valor pode ter mais de uma palavra. Ela vence o dicionário (a sigla trocada no texto não chega a ele);
+   a sigla como valor (`{"PMERJ": "PMERJ"}`) desliga a troca no texto, e aí vale o dicionário.
+
+- `"voz": {"dicionario": false}` não manda o dicionário; as regras dele viram troca no texto, como antes.
+- O comando mostra `pronúncia pelo dicionário da conta: ...` e `pronúncia no texto da voz: ...` antes de narrar.
+  Sigla nova: ouça a prévia antes do vídeo, e só a ponha no dicionário depois que o dono aprovar.
+- Narrações antigas (com "Pemérje" ou "Pê-Ême" escrito no texto) continuam valendo no `--audio`: a legenda volta à
+  sigla escrita pelas formas faladas conhecidas (roteiro, dicionário e regra ERJ).
+- Não escreva a sigla como se pronuncia na fala ("Pemérje"): ela sairia assim na legenda.
 
 ## Número do processo
 
@@ -364,8 +389,9 @@ O que ele faz: narração no ElevenLabs (`/v1/text-to-speech/<voz>/with-timestam
 `NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8, estilo 0,
 com aquecimento e texto anterior, ver "Voz: versão E" abaixo; a chave é
 injetada pelo proxy de rede no `xi-api-key`, **nunca** escreva a chave em arquivo ou comando) → corta silêncios
-acima de 0,35 s (deixa 0,15 s de cada lado) e normaliza em -16 LUFS → palavras com tempo → a página informa os
-instantes de troca de cena, impacto e tique → `som.py` gera os efeitos e mixa com limitador → render quadro a
+acima de 0,35 s (deixa 0,15 s de cada lado), masteriza a voz e normaliza em -16 LUFS (ver "Voz: masterização") →
+palavras com tempo → a página informa os instantes de troca de cena, impacto e tique → `som.py` gera os efeitos e
+mixa, com a mistura em -16 LUFS e pico real até -1,5 dBTP (o comando loga `mixagem: X LUFS, pico real Y dBTP`) → render quadro a
 quadro → MP4 H.264 High yuv420p (CRF 17, teto 10 Mb/s) + AAC 48 kHz 192k, `+faststart` → folha de contatos do
 MP4. Em `DIR/audio/` ficam `resp.json` (já sem o aquecimento), `resp_bruto.json` e `raw_bruto.mp3` (a resposta
 inteira, com o aquecimento, só para conferência), `req.json`, `raw.mp3`, `align.json`, `words.json`, `events.json`,
@@ -390,6 +416,27 @@ O `resp.json` já sai cortado, então `--audio DIR/audio/resp.json` não corta d
 aquecimento, continuam valendo como estão). Por roteiro: `"voz": {"aquecimento": "outra frase", "texto_anterior":
 "outro tom"}`, ou `false` em cada um para desligar (`"voz": false` desliga os dois). Confira sempre que a 1ª
 palavra do áudio é a 1ª da fala (o comando loga `aquecimento cortado: X s`).
+
+### Voz: masterização
+
+O dono aprovou em 12/12/2026: a voz passa por uma masterização leve de estúdio antes de entrar na mixagem com os
+efeitos. Cadeia (`MASTER_VOZ` no `fazer_narrado.py`), depois do corte de silêncios e antes do `loudnorm` da voz:
+
+- passa-altas em 80 Hz (tira ronco e graves que embolam no celular);
+- -1,5 dB em 250 Hz (som "embolado") e +2 dB de presença em 3,5 kHz (inteligibilidade);
+- de-esser (`deesser`, intensidade 0,35) contra o "s" chiado;
+- compressor leve (limiar -20 dB, 2,5:1, ataque 8 ms, soltura 120 ms, +2 dB).
+
+Na mixagem (`som.mixar(..., normalizar=True)`), a soma voz + efeitos é medida (EBU R128) e levada a **-16 LUFS
+integrado**, com limitador de pico (o `alimiter` com `latency=1`) até **-1,5 dBTP de pico real**; o comando mede de
+novo e ajusta se passar. Nenhum filtro muda o número de amostras nem desloca o som: legendas e âncoras ficam no
+mesmo tempo (conferido amostra a amostra). Com a masterização desligada, a cadeia antiga continua igual, e ela
+deixava a mistura ~5 ms (239 amostras) atrasada em relação à voz, pelo limitador sem compensação de latência; a
+nova não atrasa.
+
+`"voz": {"masterizacao": false}` no roteiro desliga (volta exatamente o som de antes). Medido em 12/12/2026 na
+narração do anúncio PM Espírito Santo (41,7 s, mesma voz, sem gerar de novo): antes -15,6 LUFS e -1,5 dBTP; depois
+-16,0 LUFS e -2,1 dBTP.
 
 Sempre a prévia antes do vídeo, com a folha conferida (texto cortado, número errado, brasão do órgão certo).
 A prévia já gera a narração; o vídeo vem com `--audio DIR/audio/resp.json`, sem custo de voz.

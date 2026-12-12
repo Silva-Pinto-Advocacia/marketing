@@ -1,0 +1,20 @@
+{
+ "_leia": "Dicionário de pronúncia da conta ElevenLabs usado em TODA narração do fazer_narrado.py (pronunciation_dictionary_locators). Mudou uma regra? Atualize o dicionário na conta (nova versão) e troque version_id aqui. Só entra sigla com pronúncia já aprovada pelo dono (ver references/moldes.md, 'Pronúncia das siglas').",
+ "nome": "Silva Pinto — siglas",
+ "pronunciation_dictionary_id": "zBRpTCoyXtRiMDRozXav",
+ "version_id": "Yi3YHyhSpHYSRVt2U5fD",
+ "criado_em": "2026-12-12",
+ "regras": [
+  {"sigla": "PMERJ", "alias": "Pemérje", "origem": "o dono, 09/10/2026: \"Pronúncia é 'pemérje'\" (regra das siglas em ERJ, SKILL.md)"},
+  {"sigla": "PCERJ", "alias": "Pecérje", "origem": "regra das siglas em ERJ (SKILL.md)"},
+  {"sigla": "CBMERJ", "alias": "Cebemérje", "origem": "regra das siglas em ERJ (SKILL.md)"},
+  {"sigla": "ALERJ", "alias": "Alérje", "origem": "regra das siglas em ERJ (SKILL.md)"},
+  {"sigla": "UERJ", "alias": "Uérje", "origem": "regra das siglas em ERJ (SKILL.md)"},
+  {"sigla": "PM", "alias": "Pê-Ême", "origem": "anúncios PM Espírito Santo, 11/12/2026 (roteiro.pronuncia)"},
+  {"sigla": "CBM", "alias": "cê-bê-ême", "origem": "anúncio CBM Maranhão, 10/12/2026 (moldes.md, Anúncio pago)"},
+  {"sigla": "TCE", "alias": "tê-cê-é", "origem": "anúncio TCE Maranhão, 10/12/2026 (moldes.md, Anúncio pago)"},
+  {"sigla": "TRF1", "alias": "tê-érre-éfe um", "origem": "anúncios de heteroidentificação, 10/12/2026"},
+  {"sigla": "TJRN", "alias": "tê-jota-érre-ene", "origem": "anúncios de heteroidentificação, 10/12/2026"},
+  {"sigla": "TJSP", "alias": "tê-jota-ésse-pê", "origem": "anúncios de heteroidentificação, 10/12/2026"}
+ ]
+}

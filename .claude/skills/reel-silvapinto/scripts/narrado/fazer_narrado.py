@@ -6,10 +6,12 @@
                              [--tempos "0.5,3,9"] [--paginas 3] [--semente N]
 
 Passos: escolhe o molde (sorteio por padrão, ver references/moldes.md) -> narração no ElevenLabs com
-timestamps por caractere (voz CASIL, versão E: aquecimento cortado + previous_text; a chave entra pelo proxy,
-nunca no código) -> corta silêncios
-acima de 0,35 s -> palavras com tempo e cena -> eventos de som tirados da página -> efeitos e mixagem ->
-render no Chromium (quadros divididos entre abas) -> MP4 H.264 High yuv420p + AAC 48 kHz, +faststart ->
+timestamps por caractere (voz CASIL, versão E: aquecimento cortado + previous_text; dicionário de pronúncia das
+siglas da conta, moldes/pronuncia.json; a chave entra pelo proxy, nunca no código) -> corta silêncios acima de 0,35 s
+-> masterização da voz (passa-altas, presença, de-esser, compressor; "voz": {"masterizacao": false} desliga)
+-> palavras com tempo e cena -> eventos de som tirados da página -> efeitos e mixagem ->
+render no Chromium (quadros divididos entre abas); com a masterização, a mixagem sai em -16 LUFS e pico real
+<= -1,5 dBTP -> MP4 H.264 High yuv420p + AAC 48 kHz, +faststart ->
 folha de contatos. Com --previa, só PNGs e a folha (sem o render completo).
 Com --audio, reaproveita uma narração já gerada (não chama o ElevenLabs).
 """
@@ -46,6 +48,26 @@ VOZ_PADRAO = {'voice_id': 'NfCMnQZOo8WgX2GhT66A', 'model_id': 'eleven_multilingu
 AQUECIMENTO_PADRAO = 'Olá, tudo bem? Hoje eu tenho uma notícia importante para quem fez concurso. '
 TEXTO_ANTERIOR_PADRAO = 'Pessoal, presta atenção, porque isso é sério e muita gente está perdendo a vaga sem saber.'
 FOLGA_AQUECIMENTO = 0.05  # o corte fica este tanto antes do 1º caractere do texto
+# Dicionário de pronúncia da conta ElevenLabs ("Silva Pinto — siglas"; o dono aprovou em 12/12/2026): regras "alias"
+# para as siglas com pronúncia já aprovada. Vai em toda narração (pronunciation_dictionary_locators); o texto e o
+# alinhamento continuam com a sigla escrita. "voz": {"dicionario": false} desliga (aí as regras viram troca no texto).
+DICIONARIO = MOLDES / 'pronuncia.json'
+# Masterização da voz antes da mixagem (o dono aprovou em 12/12/2026): passa-altas 80 Hz, um pouco menos de 250 Hz
+# (embolado), presença +2 dB em 3,5 kHz, de-esser e compressão leve (2,5:1). Nenhum filtro muda o número de amostras:
+# o tempo das palavras não muda. "voz": {"masterizacao": false} desliga (volta a cadeia de antes).
+MASTER_VOZ = ('highpass=f=80:poles=2,equalizer=f=250:t=q:w=1.0:g=-1.5,equalizer=f=3500:t=q:w=0.9:g=2,'
+              'deesser=i=0.35:m=0.5:f=0.5:s=o,'
+              'acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:knee=4:makeup=2dB')
+
+
+def dicionario():
+    """{sigla: alias} e o localizador do dicionário (moldes/pronuncia.json), ou ({}, None) se não houver."""
+    try:
+        d = json.loads(DICIONARIO.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return {}, None
+    loc = {'pronunciation_dictionary_id': d['pronunciation_dictionary_id'], 'version_id': d['version_id']}
+    return {r['sigla']: r['alias'] for r in d['regras']}, loc
 
 
 def log(*a):
@@ -138,24 +160,44 @@ def sigla_erj(w):
     return (''.join(_LETRAS[x] for x in c[:-1]) + c[-1].lower() + 'érje').capitalize()
 
 
-def pronuncia(roteiro):
-    """Um só mecanismo para a voz dizer a sigla certa: a fala, a legenda e as âncoras ficam com a sigla ESCRITA
-    ("TRF1", "PMERJ") e só o texto que vai ao ElevenLabs leva a forma falada. Vale a regra das siglas em ERJ (acima)
-    para toda sigla da fala, e roteiro.pronuncia ({"TRF1": "tê-érre-éfe um"}) acrescenta ou troca: a chave é uma
-    palavra da fala, comparada sem a pontuação em volta (a mesma sigla como valor desliga a troca)."""
+def pronuncia(roteiro, usar_dicionario=True):
+    """As trocas feitas NO TEXTO que vai ao ElevenLabs: a fala, a legenda e as âncoras ficam com a sigla ESCRITA
+    ("TRF1", "PMERJ"). As siglas do dicionário da conta (moldes/pronuncia.json) não entram aqui: o próprio ElevenLabs
+    as troca. Entram a regra das siglas em ERJ (acima) para as que não estão no dicionário, e roteiro.pronuncia
+    ({"TRF1": "tê-érre-éfe um"}), que acrescenta ou troca por roteiro: a chave é uma palavra da fala, comparada sem a
+    pontuação em volta (a mesma sigla como valor desliga a troca). Sem o dicionário (usar_dicionario False), as regras
+    dele também viram troca no texto, como antes."""
+    dic, _ = dicionario()
     pr = {}
     for f in falas(roteiro):
         for w in f.split():
             n = _nucleo(w)
-            if sigla_erj(n):
+            if n in dic:
+                if not usar_dicionario:
+                    pr[n] = dic[n]
+            elif sigla_erj(n):
                 pr[n] = sigla_erj(n)
     pr.update(roteiro.get('pronuncia') or {})
     return {k: v.split() for k, v in pr.items() if v and v != k}
 
 
-def texto_falado(roteiro):
+def formas_faladas(roteiro):
+    """Toda forma falada conhecida de cada sigla (troca do roteiro, dicionário, regra ERJ), para devolver as palavras
+    faladas à sigla escrita em qualquer narração: a de hoje (sigla no alinhamento) ou uma antiga (forma falada no texto)."""
+    dic, _ = dicionario()
+    fs = {}
+    for f in falas(roteiro):
+        for w in f.split():
+            n = _nucleo(w)
+            for v in ((roteiro.get('pronuncia') or {}).get(n), dic.get(n), sigla_erj(n)):
+                if v and v != n and v.split() not in fs.setdefault(n, []):
+                    fs[n].append(v.split())
+    return fs
+
+
+def texto_falado(roteiro, usar_dicionario=True):
     """As falas com cada sigla trocada pela forma falada (a pontuação em volta fica)."""
-    pr = pronuncia(roteiro)
+    pr = pronuncia(roteiro, usar_dicionario)
     out = []
     ws = ' '.join(falas(roteiro)).split()
     ip = indice_pausa(roteiro)
@@ -233,11 +275,13 @@ def _ssl_ctx():
 
 def voz_de(roteiro, molde):
     """Ajustes da voz: padrão <- molde.voz <- roteiro.voz. "voz": false no roteiro desliga aquecimento e texto anterior;
-    "aquecimento": false / "texto_anterior": false desliga só um deles."""
+    "aquecimento": false / "texto_anterior": false desliga só um deles. "dicionario": false tira o dicionário de pronúncia
+    da conta e "masterizacao": false, a masterização da voz (os dois ficam ligados com "voz": false)."""
     rv = roteiro.get('voz', {})
     if rv is False:
         rv = {'aquecimento': False, 'texto_anterior': False}
     voz = {**VOZ_PADRAO, 'aquecimento': AQUECIMENTO_PADRAO, 'texto_anterior': TEXTO_ANTERIOR_PADRAO,
+           'dicionario': True, 'masterizacao': True,
            **molde.get('voz', {}), **(rv or {})}
     voz['aquecimento'] = (voz['aquecimento'] or '').strip()
     voz['texto_anterior'] = (voz['texto_anterior'] or '').strip()
@@ -285,13 +329,16 @@ def narrar(roteiro, molde, adir):
     """ElevenLabs com timestamps. A chave NÃO fica aqui: o proxy de rede injeta o xi-api-key verdadeiro.
     resp.json sai JÁ SEM o aquecimento (o --audio com ele não corta de novo); a resposta inteira fica em resp_bruto.json."""
     voz = voz_de(roteiro, molde)
-    texto = texto_falado(roteiro)
+    texto = texto_falado(roteiro, voz['dicionario'])
     aquec = voz['aquecimento']
     corpo = {'text': (aquec + ' ' + texto) if aquec else texto, 'model_id': voz['model_id'],
              'voice_settings': {'stability': voz['stability'], 'similarity_boost': voz['similarity_boost'], 'speed': voz['speed'],
                                 'style': voz['style']}}
     if voz['texto_anterior']:
         corpo['previous_text'] = voz['texto_anterior']
+    _, loc = dicionario()
+    if voz['dicionario'] and loc:
+        corpo['pronunciation_dictionary_locators'] = [loc]
     (adir / 'req.json').write_text(json.dumps(corpo, ensure_ascii=False), encoding='utf-8')
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz['voice_id']}/with-timestamps"
     req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method='POST',
@@ -299,7 +346,8 @@ def narrar(roteiro, molde, adir):
                                           'xi-api-key': 'proxy-injected'})
     log(f'ElevenLabs: {len(corpo["text"])} caracteres ({len(texto)} do texto + {len(corpo["text"]) - len(texto)} de aquecimento), '
         f'voz {voz["voice_id"]}, {voz["model_id"]}, velocidade {voz["speed"]}, '
-        f'texto anterior {"sim" if voz["texto_anterior"] else "não"}')
+        f'texto anterior {"sim" if voz["texto_anterior"] else "não"}, '
+        f'dicionário {"sim" if corpo.get("pronunciation_dictionary_locators") else "não"}')
     with urllib.request.urlopen(req, context=_ssl_ctx(), timeout=300) as r:
         resp = json.loads(r.read())
     if aquec:
@@ -337,8 +385,9 @@ def _dur(f):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)]))
 
 
-def cortar_silencios(raw, al, roteiro, adir):
-    """Tira silêncios > 0,35 s (deixa 0,15 s de cada lado), normaliza em -16 LUFS e remapeia as palavras."""
+def cortar_silencios(raw, al, roteiro, adir, masterizar=True):
+    """Tira silêncios > 0,35 s (deixa 0,15 s de cada lado), masteriza a voz (MASTER_VOZ, se masterizar), normaliza em
+    -16 LUFS e remapeia as palavras."""
     err = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(raw), '-af', 'silencedetect=noise=-40dB:d=0.35', '-f', 'null', '-'],
                          capture_output=True, text=True).stderr
     st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', err)]
@@ -379,23 +428,27 @@ def cortar_silencios(raw, al, roteiro, adir):
         if not cur:
             ws = a
         cur += ch; pe = b
-    # siglas faladas de outro jeito (pronuncia): as palavras faladas ("tê-érre-éfe", "um") voltam a ser uma palavra escrita ("TRF1")
-    pr = pronuncia(roteiro)
-    if pr:
+    # siglas faladas de outro jeito: as palavras faladas ("tê-érre-éfe", "um") voltam a ser uma palavra escrita ("TRF1").
+    # Com o dicionário da conta o alinhamento já vem com a sigla escrita; troca no texto (roteiro.pronuncia) ou narração
+    # antiga trazem a forma falada. Vale a que bater com as palavras do alinhamento.
+    fs = formas_faladas(roteiro)
+    norm = lambda x: re.sub(r'[^\wÀ-ú]', '', x.lower())
+    if fs:
         escritas = [w for f in falas(roteiro) for w in f.split()]
         juntas, i = [], 0
         for w in escritas:
-            n = len(pr.get(_nucleo(w), [None]))
-            grupo = words[i:i + n]; i += n
+            n = _nucleo(w)
+            falada = next((f for f in fs.get(n, []) if [norm(x['w']) for x in words[i:i + len(f)]] == [norm(y) for y in f]), None)
+            k = len(falada) if falada else 1
+            grupo = words[i:i + k]; i += k
             if not grupo:
                 break
-            juntas.append({'w': w if n > 1 or _nucleo(w) in pr else grupo[0]['w'], 's': grupo[0]['s'], 'e': grupo[-1]['e']})
+            juntas.append({'w': w if falada else grupo[0]['w'], 's': grupo[0]['s'], 'e': grupo[-1]['e']})
         words = juntas + words[i:]
     # cada palavra recebe a cena da fala de onde veio
     esperado = [(k, w) for k, f in enumerate(falas(roteiro)) for w in f.split()]
     if len(esperado) != len(words):
         sys.exit(f'a narração tem {len(words)} palavras e as falas do roteiro têm {len(esperado)}: o áudio não é deste roteiro')
-    norm = lambda x: re.sub(r'[^\wÀ-ú]', '', x.lower())
     for (k, w), x in zip(esperado, words):
         if norm(w) != norm(x['w']):
             sys.exit(f'palavra diferente na cena {k + 1}: roteiro "{w}", narração "{x["w"]}"')
@@ -405,10 +458,12 @@ def cortar_silencios(raw, al, roteiro, adir):
     for k, (a, b) in enumerate(segs):
         parts.append(f'[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0, b - a - 0.012):.4f}:d=0.012[s{k}]')
         labels.append(f'[s{k}]')
-    fc = ';'.join(parts) + ';' + ''.join(labels) + f'concat=n={len(segs)}:v=0:a=1,aresample=48000,loudnorm=I=-16:TP=-1.5:LRA=11[out]'
+    fc = ';'.join(parts) + ';' + ''.join(labels) + f'concat=n={len(segs)}:v=0:a=1,aresample=48000,' + \
+        (MASTER_VOZ + ',' if masterizar else '') + 'loudnorm=I=-16:TP=-1.5:LRA=11[out]'
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(raw), '-filter_complex', fc, '-map', '[out]', '-ar', '48000', '-ac', '2',
                     str(adir / 'narr.wav')], check=True)
-    log(f'{len(cortes)} silêncios cortados: {dur:.2f} s -> {remap(dur):.2f} s; última palavra termina em {words[-1]["e"]:.2f} s')
+    log(f'{len(cortes)} silêncios cortados: {dur:.2f} s -> {remap(dur):.2f} s; última palavra termina em {words[-1]["e"]:.2f} s'
+        + ('; voz masterizada' if masterizar else '; sem masterização'))
     return adir / 'narr.wav', adir / 'words.json'
 
 
@@ -465,9 +520,6 @@ def main():
     if checar_anuncio_pago(roteiro):
         log(f'anúncio pago: palavra-chave "{roteiro.get("palavra_chave", "")}" na 1ª palavra e na tela no quadro 0'
             + ('' if roteiro.get('palavra_chave') else ' (sem palavra_chave no roteiro: não conferida)'))
-    pr = pronuncia(roteiro)
-    if pr:
-        log('pronúncia na voz: ' + ', '.join(f'{k} = "{" ".join(v)}"' for k, v in pr.items()))
     out = Path(args.saida).resolve(); out.mkdir(parents=True, exist_ok=True)
     adir = out / 'audio'; adir.mkdir(exist_ok=True)
     br = orgao_de(roteiro).get('brasao')
@@ -484,13 +536,23 @@ def main():
             sys.exit(f'o molde {molde["id"]} não tem o formato {f} (tem {", ".join(molde["formatos"])})')
         fmts[f] = molde['formatos'][f]
 
+    voz = voz_de(roteiro, molde)
+    dic, loc = dicionario()
+    usa_dic = bool(voz['dicionario'] and loc)
+    pr = pronuncia(roteiro, usa_dic)
+    no_dic = sorted(({_nucleo(w) for f in falas(roteiro) for w in f.split()} & set(dic)) - set(pr)) if usa_dic else []
+    if no_dic:
+        log('pronúncia pelo dicionário da conta: ' + ', '.join(f'{k} = "{dic[k]}"' for k in no_dic))
+    if pr:
+        log('pronúncia no texto da voz: ' + ', '.join(f'{k} = "{" ".join(v)}"' for k, v in pr.items()))
     raw, al = carregar_audio(args, roteiro, molde, adir)
-    narr, words = cortar_silencios(raw, al, roteiro, adir)
+    narr, words = cortar_silencios(raw, al, roteiro, adir, voz['masterizacao'])
     w0, h0 = next(iter(fmts.values()))
     ev = json.loads(node_render(molde, roteiro_path, words, w0, h0, 'eventos'))
     (adir / 'events.json').write_text(json.dumps(ev), encoding='utf-8')
     som.gerar_sfx(ev, adir / 'sfx.wav')
-    som.mixar(narr, adir / 'sfx.wav', adir / 'mix.wav')
+    medida = som.mixar(narr, adir / 'sfx.wav', adir / 'mix.wav', normalizar=voz['masterizacao'])
+    log(f'mixagem: {medida["I"]:.1f} LUFS integrado, pico real {medida["TP"]:.1f} dBTP')
     log(f'tema de cor: {ev.get("tema", "original do molde")}')
     log(f'som: {len(ev["B"])} trocas de cena, {len(ev["imp"])} impactos, {len(ev["ticks"])} tiques; duração {ev["dur"]:.2f} s')
 
