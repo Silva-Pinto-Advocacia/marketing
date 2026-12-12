@@ -64,8 +64,8 @@ CFOAB)".
 - `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`, `style`,
   `aquecimento` (frase dita antes e cortada) e `texto_anterior` (o `previous_text`). `"aquecimento": false` ou
   `"texto_anterior": false` desliga um deles; `"voz": false` desliga os dois (ver "Voz: versão E").
-  `"dicionario": false` tira o dicionário de pronúncia da conta e `"masterizacao": false` tira a masterização da voz
-  (ver "Pronúncia das siglas" e "Voz: masterização"); os dois continuam ligados com `"voz": false`.
+  `"dicionario": false` tira o dicionário de pronúncia da conta e `"masterizacao": true` liga a masterização da voz,
+  que fica DESLIGADA por padrão desde 12/12/2026 (ver "Voz: masterização").
 - `pronuncia` (opcional): `{"22.729": "vinte e dois mil setecentos e vinte e nove"}`, como a voz deve dizer uma sigla
   ou um número que o dicionário da conta não tem, ou outra forma só para este roteiro (ver "Pronúncia das siglas" abaixo). A fala continua com a sigla escrita.
 - `anuncio_pago` / `palavra_chave` (opcionais): o anúncio é pago e a palavra-chave abre o vídeo (ver "Anúncio pago").
@@ -418,6 +418,8 @@ aquecimento, continuam valendo como estão). Por roteiro: `"voz": {"aquecimento"
 palavra do áudio é a 1ª da fala (o comando loga `aquecimento cortado: X s`).
 
 ### Voz: masterização
+
+**Desligada por padrão desde 12/12/2026.** O dono comparou e preferiu a versão E original, sem masterização ("É original"). Para ligar num roteiro: `"voz": {"masterizacao": true}`. O histórico abaixo fica como registro.
 
 O dono aprovou em 12/12/2026: a voz passa por uma masterização leve de estúdio antes de entrar na mixagem com os
 efeitos. Cadeia (`MASTER_VOZ` no `fazer_narrado.py`), depois do corte de silêncios e antes do `loudnorm` da voz:
