@@ -6,7 +6,8 @@
                              [--tempos "0.5,3,9"] [--paginas 3] [--semente N]
 
 Passos: escolhe o molde (sorteio por padrão, ver references/moldes.md) -> narração no ElevenLabs com
-timestamps por caractere (voz CASIL; a chave entra pelo proxy, nunca no código) -> corta silêncios
+timestamps por caractere (voz CASIL, versão E: aquecimento cortado + previous_text; a chave entra pelo proxy,
+nunca no código) -> corta silêncios
 acima de 0,35 s -> palavras com tempo e cena -> eventos de som tirados da página -> efeitos e mixagem ->
 render no Chromium (quadros divididos entre abas) -> MP4 H.264 High yuv420p + AAC 48 kHz, +faststart ->
 folha de contatos. Com --previa, só PNGs e a folha (sem o render completo).
@@ -35,7 +36,16 @@ import som  # noqa: E402
 
 HIST_PADRAO = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'reel-silvapinto' / 'moldes_historico.json'
 VOZ_PADRAO = {'voice_id': 'NfCMnQZOo8WgX2GhT66A', 'model_id': 'eleven_multilingual_v2', 'speed': 1.1,
-              'stability': 0.5, 'similarity_boost': 0.8}
+              'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.0}
+# Versão E (o dono, 12/12/2026, depois do teste A/B: "Gostei mais da E"). Sem isso "as primeiras frases ficam bem
+# ruins. A pronúncia é incorreta, um pouco travada... ao longo do texto ele melhora na pronúncia e também na
+# entonação". Duas coisas, configuráveis por roteiro em "voz" (false desliga):
+#  - aquecimento: uma frase dita ANTES do texto, para a voz já entrar "aquecida"; depois o áudio é cortado ~0,05 s
+#    antes do 1º caractere do texto de verdade e os timestamps são deslocados (legendas e âncoras seguem certas);
+#  - texto_anterior: o previous_text do ElevenLabs (não é falado, só condiciona a entonação).
+AQUECIMENTO_PADRAO = 'Olá, tudo bem? Hoje eu tenho uma notícia importante para quem fez concurso. '
+TEXTO_ANTERIOR_PADRAO = 'Pessoal, presta atenção, porque isso é sério e muita gente está perdendo a vaga sem saber.'
+FOLGA_AQUECIMENTO = 0.05  # o corte fica este tanto antes do 1º caractere do texto
 
 
 def log(*a):
@@ -221,20 +231,80 @@ def _ssl_ctx():
     return ssl.create_default_context()
 
 
+def voz_de(roteiro, molde):
+    """Ajustes da voz: padrão <- molde.voz <- roteiro.voz. "voz": false no roteiro desliga aquecimento e texto anterior;
+    "aquecimento": false / "texto_anterior": false desliga só um deles."""
+    rv = roteiro.get('voz', {})
+    if rv is False:
+        rv = {'aquecimento': False, 'texto_anterior': False}
+    voz = {**VOZ_PADRAO, 'aquecimento': AQUECIMENTO_PADRAO, 'texto_anterior': TEXTO_ANTERIOR_PADRAO,
+           **molde.get('voz', {}), **(rv or {})}
+    voz['aquecimento'] = (voz['aquecimento'] or '').strip()
+    voz['texto_anterior'] = (voz['texto_anterior'] or '').strip()
+    return voz
+
+
+def _sem_aquecimento(al, n, corte):
+    """Tira os n primeiros caracteres (o aquecimento) do alinhamento e desloca os tempos em -corte."""
+    out = dict(al)
+    out['characters'] = al['characters'][n:]
+    for k in ('character_start_times_seconds', 'character_end_times_seconds'):
+        out[k] = [round(max(0.0, x - corte), 3) for x in al[k][n:]]
+    return out
+
+
+def cortar_aquecimento(resp, aquec, texto, adir):
+    """Corta do áudio e do alinhamento o aquecimento: o som começa FOLGA_AQUECIMENTO s antes do 1º caractere do texto.
+    Devolve a resposta no mesmo formato do ElevenLabs (audio_base64 + alignment), já sem o aquecimento."""
+    al = resp['alignment']
+    chars = ''.join(al['characters'])
+    n = len(aquec) + 1  # o aquecimento e o espaço que o liga ao texto
+    if not chars[n:].startswith(texto[:20]):
+        n = chars.find(texto[:20], len(aquec) // 2)
+        if n < 0:
+            sys.exit('aquecimento: não achei o começo do texto no alinhamento do ElevenLabs')
+    corte = max(0.0, al['character_start_times_seconds'][n] - FOLGA_AQUECIMENTO)
+    bruto, cortado = adir / 'raw_bruto.mp3', adir / 'raw_cortado.mp3'
+    bruto.write_bytes(base64.b64decode(resp['audio_base64']))
+    # -ss depois do -i: corte exato na amostra (não no quadro do MP3)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', str(bruto), '-ss', f'{corte:.3f}', '-c:a', 'libmp3lame', '-b:a', '192k',
+                    str(cortado)], check=True)
+    novo = {**resp, 'audio_base64': base64.b64encode(cortado.read_bytes()).decode(),
+            'alignment': _sem_aquecimento(al, n, corte), 'aquecimento_cortado': {'texto': aquec, 'segundos': round(corte, 3)}}
+    na = resp.get('normalized_alignment')
+    if na:
+        nc = ''.join(na['characters'])
+        m = nc.find(texto[:20], len(aquec) // 2)
+        novo['normalized_alignment'] = _sem_aquecimento(na, m, corte) if m >= 0 else None
+    cortado.unlink()
+    log(f'aquecimento cortado: {corte:.2f} s ({len(aquec)} caracteres) antes de "{texto[:30]}..."')
+    return novo
+
+
 def narrar(roteiro, molde, adir):
-    """ElevenLabs com timestamps. A chave NÃO fica aqui: o proxy de rede injeta o xi-api-key verdadeiro."""
-    voz = {**VOZ_PADRAO, **molde.get('voz', {}), **roteiro.get('voz', {})}
+    """ElevenLabs com timestamps. A chave NÃO fica aqui: o proxy de rede injeta o xi-api-key verdadeiro.
+    resp.json sai JÁ SEM o aquecimento (o --audio com ele não corta de novo); a resposta inteira fica em resp_bruto.json."""
+    voz = voz_de(roteiro, molde)
     texto = texto_falado(roteiro)
-    corpo = {'text': texto, 'model_id': voz['model_id'],
-             'voice_settings': {'stability': voz['stability'], 'similarity_boost': voz['similarity_boost'], 'speed': voz['speed']}}
+    aquec = voz['aquecimento']
+    corpo = {'text': (aquec + ' ' + texto) if aquec else texto, 'model_id': voz['model_id'],
+             'voice_settings': {'stability': voz['stability'], 'similarity_boost': voz['similarity_boost'], 'speed': voz['speed'],
+                                'style': voz['style']}}
+    if voz['texto_anterior']:
+        corpo['previous_text'] = voz['texto_anterior']
     (adir / 'req.json').write_text(json.dumps(corpo, ensure_ascii=False), encoding='utf-8')
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voz['voice_id']}/with-timestamps"
     req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method='POST',
                                  headers={'Content-Type': 'application/json', 'Accept': 'application/json',
                                           'xi-api-key': 'proxy-injected'})
-    log(f'ElevenLabs: {len(texto)} caracteres, voz {voz["voice_id"]}, {voz["model_id"]}, velocidade {voz["speed"]}')
+    log(f'ElevenLabs: {len(corpo["text"])} caracteres ({len(texto)} do texto + {len(corpo["text"]) - len(texto)} de aquecimento), '
+        f'voz {voz["voice_id"]}, {voz["model_id"]}, velocidade {voz["speed"]}, '
+        f'texto anterior {"sim" if voz["texto_anterior"] else "não"}')
     with urllib.request.urlopen(req, context=_ssl_ctx(), timeout=300) as r:
         resp = json.loads(r.read())
+    if aquec:
+        (adir / 'resp_bruto.json').write_text(json.dumps(resp), encoding='utf-8')
+        resp = cortar_aquecimento(resp, aquec, texto, adir)
     (adir / 'resp.json').write_text(json.dumps(resp), encoding='utf-8')
     return resp
 
