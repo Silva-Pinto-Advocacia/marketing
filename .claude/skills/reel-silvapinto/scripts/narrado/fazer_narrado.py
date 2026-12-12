@@ -276,12 +276,12 @@ def _ssl_ctx():
 def voz_de(roteiro, molde):
     """Ajustes da voz: padrão <- molde.voz <- roteiro.voz. "voz": false no roteiro desliga aquecimento e texto anterior;
     "aquecimento": false / "texto_anterior": false desliga só um deles. "dicionario": false tira o dicionário de pronúncia
-    da conta e "masterizacao": false, a masterização da voz (os dois ficam ligados com "voz": false)."""
+    da conta e "masterizacao": true liga a masterização da voz, desligada por padrão desde 12/12/2026 (o dono prefere a versão E original)."""
     rv = roteiro.get('voz', {})
     if rv is False:
         rv = {'aquecimento': False, 'texto_anterior': False}
     voz = {**VOZ_PADRAO, 'aquecimento': AQUECIMENTO_PADRAO, 'texto_anterior': TEXTO_ANTERIOR_PADRAO,
-           'dicionario': True, 'masterizacao': True,
+           'dicionario': True, 'masterizacao': False,   # desligada por padrão (dono, 12/12/2026: "É original" — a E pura)
            **molde.get('voz', {}), **(rv or {})}
     voz['aquecimento'] = (voz['aquecimento'] or '').strip()
     voz['texto_anterior'] = (voz['texto_anterior'] or '').strip()
