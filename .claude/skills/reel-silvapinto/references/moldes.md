@@ -61,7 +61,9 @@ CFOAB)".
 - `orgao.brasao` é relativo à pasta do roteiro (PNG com fundo transparente, ver `pipeline.md`, "Logo do órgão").
 - `orgao.sigla` também escolhe o **tema de cor** (ver "Cores por órgão" abaixo); `"orgao": "PMERJ"` (só a
   sigla) também vale, mas aí não há brasão. `tema` (opcional) força outro tema ou acerta cores.
-- `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`.
+- `voz` (opcional) sobrepõe a do molde: `voice_id`, `model_id`, `speed`, `stability`, `similarity_boost`, `style`,
+  `aquecimento` (frase dita antes e cortada) e `texto_anterior` (o `previous_text`). `"aquecimento": false` ou
+  `"texto_anterior": false` desliga um deles; `"voz": false` desliga os dois (ver "Voz: versão E").
 - `pronuncia` (opcional): `{"TRF1": "tê-érre-éfe um", "TJRN": "tê-jota-érre-ene"}`, como a voz deve dizer uma sigla
   (ver "Pronúncia das siglas" abaixo). A fala continua com a sigla escrita.
 - `anuncio_pago` / `palavra_chave` (opcionais): o anúncio é pago e a palavra-chave abre o vídeo (ver "Anúncio pago").
@@ -359,13 +361,35 @@ python3 $SK/scripts/narrado/fazer_narrado.py roteiro.json --saida DIR --audio DI
 | `--semente` | fixa o sorteio |
 
 O que ele faz: narração no ElevenLabs (`/v1/text-to-speech/<voz>/with-timestamps`, voz CASIL
-`NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8; a chave é
+`NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8, estilo 0,
+com aquecimento e texto anterior, ver "Voz: versão E" abaixo; a chave é
 injetada pelo proxy de rede no `xi-api-key`, **nunca** escreva a chave em arquivo ou comando) → corta silêncios
 acima de 0,35 s (deixa 0,15 s de cada lado) e normaliza em -16 LUFS → palavras com tempo → a página informa os
 instantes de troca de cena, impacto e tique → `som.py` gera os efeitos e mixa com limitador → render quadro a
 quadro → MP4 H.264 High yuv420p (CRF 17, teto 10 Mb/s) + AAC 48 kHz 192k, `+faststart` → folha de contatos do
-MP4. Em `DIR/audio/` ficam `resp.json`, `raw.mp3`, `align.json`, `words.json`, `events.json`, `narr.wav`,
-`sfx.wav` e `mix.wav`.
+MP4. Em `DIR/audio/` ficam `resp.json` (já sem o aquecimento), `resp_bruto.json` e `raw_bruto.mp3` (a resposta
+inteira, com o aquecimento, só para conferência), `req.json`, `raw.mp3`, `align.json`, `words.json`, `events.json`,
+`narr.wav`, `sfx.wav` e `mix.wav`.
+
+### Voz: versão E (aquecimento + texto anterior)
+
+O dono, 12/12/2026, depois de um teste A/B de seis versões da mesma narração: **"Gostei mais da E"**. O problema que
+ela resolve, nas palavras dele: "as primeiras frases ficam bem ruins. A pronúncia é incorreta, um pouco travada...
+ao longo do texto ele melhora na pronúncia e também na entonação". A voz clonada "esquenta" com o texto; a E faz
+ela já começar quente:
+
+- **Aquecimento**: o texto vai ao ElevenLabs com a frase "Olá, tudo bem? Hoje eu tenho uma notícia importante para
+  quem fez concurso." na frente. Depois, com o alinhamento por caractere do `with-timestamps`, o áudio é cortado
+  0,05 s antes do 1º caractere do texto de verdade e os tempos de todos os caracteres são deslocados; legendas,
+  âncoras e a pausa da palavra-chave ficam no tempo certo. A frase de aquecimento custa ~76 caracteres a mais.
+- **Texto anterior** (`previous_text` do ElevenLabs, não é falado, só dá o tom): "Pessoal, presta atenção, porque
+  isso é sério e muita gente está perdendo a vaga sem saber."
+- O resto não muda: `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8, estilo 0.
+
+O `resp.json` já sai cortado, então `--audio DIR/audio/resp.json` não corta de novo (e narrações antigas, sem
+aquecimento, continuam valendo como estão). Por roteiro: `"voz": {"aquecimento": "outra frase", "texto_anterior":
+"outro tom"}`, ou `false` em cada um para desligar (`"voz": false` desliga os dois). Confira sempre que a 1ª
+palavra do áudio é a 1ª da fala (o comando loga `aquecimento cortado: X s`).
 
 Sempre a prévia antes do vídeo, com a folha conferida (texto cortado, número errado, brasão do órgão certo).
 A prévia já gera a narração; o vídeo vem com `--audio DIR/audio/resp.json`, sem custo de voz.
