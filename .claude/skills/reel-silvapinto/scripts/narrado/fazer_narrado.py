@@ -7,7 +7,8 @@
 
 Passos: escolhe o molde (sorteio por padrão, ver references/moldes.md) -> narração no ElevenLabs com
 timestamps por caractere (voz CASIL, versão E: aquecimento cortado + previous_text; dicionário de pronúncia das
-siglas da conta, moldes/pronuncia.json; a chave entra pelo proxy, nunca no código) -> corta silêncios acima de 0,35 s
+siglas da conta, moldes/pronuncia.json; a chave entra pelo proxy, nunca no código) -> conferência: transcreve, compara com o texto e
+regrava só a frase errada (conferencia.py; o vídeo não é montado se ela não passar) -> corta silêncios acima de 0,35 s
 -> masterização da voz (passa-altas, presença, de-esser, compressor; "voz": {"masterizacao": false} desliga)
 -> palavras com tempo e cena -> eventos de som tirados da página -> efeitos e mixagem ->
 render no Chromium (quadros divididos entre abas); com a masterização, a mixagem sai em -16 LUFS e pico real
@@ -34,11 +35,14 @@ AQUI = Path(__file__).resolve().parent
 SKILL = AQUI.parent.parent
 MOLDES = SKILL / 'moldes'
 sys.path.insert(0, str(AQUI))
+import conferencia  # noqa: E402
 import som  # noqa: E402
 
 HIST_PADRAO = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'reel-silvapinto' / 'moldes_historico.json'
 VOZ_PADRAO = {'voice_id': 'NfCMnQZOo8WgX2GhT66A', 'model_id': 'eleven_multilingual_v2', 'speed': 1.1,
-              'stability': 0.5, 'similarity_boost': 0.8, 'style': 0.0}
+              'stability': 0.4, 'similarity_boost': 0.75, 'style': 0.0}
+# Estabilidade 0,40 e similaridade 0,75 desde 22/12/2026 (antes 0,50 e 0,80): o dono ouviu seis versões e ficou com a 6,
+# "de resto ficou perfeita... Esse será nosso padrão". O erro dela ("minha equipe") virou a conferencia.py.
 # Versão E (o dono, 12/12/2026, depois do teste A/B: "Gostei mais da E"). Sem isso "as primeiras frases ficam bem
 # ruins. A pronúncia é incorreta, um pouco travada... ao longo do texto ele melhora na pronúncia e também na
 # entonação". Duas coisas, configuráveis por roteiro em "voz" (false desliga):
@@ -281,7 +285,7 @@ def voz_de(roteiro, molde):
     if rv is False:
         rv = {'aquecimento': False, 'texto_anterior': False}
     voz = {**VOZ_PADRAO, 'aquecimento': AQUECIMENTO_PADRAO, 'texto_anterior': TEXTO_ANTERIOR_PADRAO,
-           'dicionario': True, 'masterizacao': False,   # desligada por padrão (dono, 12/12/2026: "É original" — a E pura)
+           'dicionario': True, 'conferir': True, 'masterizacao': False,   # desligada por padrão (dono, 12/12/2026: "É original" — a E pura)
            **molde.get('voz', {}), **(rv or {})}
     voz['aquecimento'] = (voz['aquecimento'] or '').strip()
     voz['texto_anterior'] = (voz['texto_anterior'] or '').strip()
@@ -330,12 +334,22 @@ def narrar(roteiro, molde, adir):
     resp.json sai JÁ SEM o aquecimento (o --audio com ele não corta de novo); a resposta inteira fica em resp_bruto.json."""
     voz = voz_de(roteiro, molde)
     texto = texto_falado(roteiro, voz['dicionario'])
-    aquec = voz['aquecimento']
+    resp = chamar_voz(texto, voz, voz['aquecimento'], voz['texto_anterior'], '', adir)
+    if voz['conferir']:
+        resp = conferir_narracao(resp, roteiro, voz, adir)
+    (adir / 'resp.json').write_text(json.dumps(resp), encoding='utf-8')
+    return resp
+
+
+def chamar_voz(texto, voz, aquec, anterior, seguinte, adir):
+    """Uma chamada ao ElevenLabs, já sem o aquecimento. adir fica com req.json e resp_bruto.json."""
     corpo = {'text': (aquec + ' ' + texto) if aquec else texto, 'model_id': voz['model_id'],
              'voice_settings': {'stability': voz['stability'], 'similarity_boost': voz['similarity_boost'], 'speed': voz['speed'],
                                 'style': voz['style']}}
-    if voz['texto_anterior']:
-        corpo['previous_text'] = voz['texto_anterior']
+    if anterior:
+        corpo['previous_text'] = anterior
+    if seguinte:
+        corpo['next_text'] = seguinte
     _, loc = dicionario()
     if voz['dicionario'] and loc:
         corpo['pronunciation_dictionary_locators'] = [loc]
@@ -346,15 +360,52 @@ def narrar(roteiro, molde, adir):
                                           'xi-api-key': 'proxy-injected'})
     log(f'ElevenLabs: {len(corpo["text"])} caracteres ({len(texto)} do texto + {len(corpo["text"]) - len(texto)} de aquecimento), '
         f'voz {voz["voice_id"]}, {voz["model_id"]}, velocidade {voz["speed"]}, '
-        f'texto anterior {"sim" if voz["texto_anterior"] else "não"}, '
+        f'texto anterior {"sim" if anterior else "não"}, '
         f'dicionário {"sim" if corpo.get("pronunciation_dictionary_locators") else "não"}')
     with urllib.request.urlopen(req, context=_ssl_ctx(), timeout=300) as r:
         resp = json.loads(r.read())
     if aquec:
         (adir / 'resp_bruto.json').write_text(json.dumps(resp), encoding='utf-8')
         resp = cortar_aquecimento(resp, aquec, texto, adir)
-    (adir / 'resp.json').write_text(json.dumps(resp), encoding='utf-8')
     return resp
+
+
+def conferir_narracao(resp, roteiro, voz, adir):
+    """Transcreve, compara com o texto e regrava só a frase que saiu errada (conferencia.py). resp['conferencia'] e
+    conferencia.json guardam o resultado: limpa, consertada, reprovada ou nao_conferida."""
+    siglas = conferencia.mapa_siglas({**{k: [v] for k, v in dicionario()[0].items()},
+                                      **{k: [' '.join(f) for f in fs] for k, fs in formas_faladas(roteiro).items()}})
+
+    def gerar(texto, antes, depois, pasta):
+        limpo = ' '.join(conferencia.TAG.sub(' ', antes).split())
+        fs = re.split(r'(?<=[.!?])\s+', limpo) if limpo else []
+        aquec = fs[-1] if fs else voz['aquecimento']  # a frase anterior "aquece" a voz e é cortada
+        ant = ' '.join(fs[:-1])[-300:] or voz['texto_anterior']
+        return chamar_voz(texto, voz, aquec, ant, ' '.join(conferencia.TAG.sub(' ', depois).split())[:200], pasta)
+
+    try:
+        resp, rel = conferencia.conferir_e_consertar(resp, gerar, siglas, adir, log)
+    except ImportError:
+        rel = {'status': 'nao_conferida', 'motivo': 'faster-whisper não instalado (pip install faster-whisper)'}
+    resp['conferencia'] = rel['status']
+    (adir / 'conferencia.json').write_text(json.dumps(rel, ensure_ascii=False, indent=1), encoding='utf-8')
+    log(f'conferência da narração: {rel["status"].upper()}')
+    return resp
+
+
+def travar_se_reprovada(resp, adir, aceitar):
+    """O vídeo não é montado com narração reprovada ou não conferida, a não ser com --aceitar-narracao (depois de ouvir)."""
+    st = resp.get('conferencia')
+    if st in ('limpa', 'consertada') or aceitar:
+        return
+    det = ''
+    try:
+        rel = json.loads((adir / 'conferencia.json').read_text(encoding='utf-8'))
+        det = rel.get('motivo', '') or '; '.join(f'{q["inicio"]} s: "{q["texto"]}" {q["dif"]}' for q in rel.get('pendentes', []))
+    except FileNotFoundError:
+        pass
+    sys.exit(f'narração {st}: o vídeo não foi montado. {det}\nOuça {adir / "raw.mp3"}; reescreva a frase e gere de novo, ou use '
+             '--aceitar-narracao se, de ouvido, estiver certa.')
 
 
 def carregar_audio(args, roteiro, molde, adir):
@@ -363,6 +414,8 @@ def carregar_audio(args, roteiro, molde, adir):
         src = Path(args.audio)
         if src.suffix.lower() == '.json':  # resposta inteira do with-timestamps
             resp = json.loads(src.read_text(encoding='utf-8'))
+            if resp.get('conferencia'):  # narração já conferida: vale o resultado dela; as antigas, sem a marca, passam
+                travar_se_reprovada(resp, adir, args.aceitar_narracao)
             (adir / 'raw.mp3').write_bytes(base64.b64decode(resp['audio_base64']))
             al = resp['alignment']
         else:
@@ -376,6 +429,8 @@ def carregar_audio(args, roteiro, molde, adir):
     else:
         resp = narrar(roteiro, molde, adir)
         (adir / 'raw.mp3').write_bytes(base64.b64decode(resp['audio_base64']))
+        if voz_de(roteiro, molde)['conferir']:
+            travar_se_reprovada(resp, adir, args.aceitar_narracao)
         al = resp['alignment']
     (adir / 'align.json').write_text(json.dumps(al, ensure_ascii=False), encoding='utf-8')
     return adir / 'raw.mp3', al
@@ -508,6 +563,7 @@ def main():
     ap.add_argument('--previa', action='store_true', help='só PNGs e folha de contatos, sem o render completo')
     ap.add_argument('--audio', help='reaproveitar narração: resp.json do with-timestamps, ou raw.mp3 com --alinhamento')
     ap.add_argument('--alinhamento', help='JSON de timestamps do ElevenLabs (alignment) para o --audio em mp3/wav')
+    ap.add_argument('--aceitar-narracao', action='store_true', help='monta mesmo com a conferência reprovada (só depois de ouvir)')
     ap.add_argument('--tempos', help='tempos da prévia/folha, separados por vírgula (padrão: 3 por cena)')
     ap.add_argument('--paginas', type=int, default=3, help='abas do Chromium renderizando em paralelo (padrão 3)')
     ap.add_argument('--semente', type=int, help='fixa o sorteio do molde')
@@ -545,6 +601,9 @@ def main():
         log('pronúncia pelo dicionário da conta: ' + ', '.join(f'{k} = "{dic[k]}"' for k in no_dic))
     if pr:
         log('pronúncia no texto da voz: ' + ', '.join(f'{k} = "{" ".join(v)}"' for k, v in pr.items()))
+    if not args.audio:
+        for a in conferencia.antes_de_narrar(roteiro):
+            log('CUIDADO, ' + a)
     raw, al = carregar_audio(args, roteiro, molde, adir)
     narr, words = cortar_silencios(raw, al, roteiro, adir, voz['masterizacao'])
     w0, h0 = next(iter(fmts.values()))

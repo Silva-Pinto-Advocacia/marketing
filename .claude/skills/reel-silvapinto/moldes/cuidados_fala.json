@@ -1,0 +1,11 @@
+{
+ "_leia": "Trechos de fala que já deram problema na voz clonada ou que o dono não quer. O fazer_narrado.py avisa ANTES de gerar a narração. Deu erro novo? Acrescente aqui. 'padrao' é uma expressão regular do Python aplicada à fala de cada cena.",
+ "regras": [
+  {"padrao": "\\b[Pp]ara Agente\\b", "motivo": "a voz diz \"para a gente\" (PC Paraná, 22/12/2026)", "troca": "\"para o cargo de Agente\" ou \"para o de Agente\""},
+  {"padrao": "\\?", "motivo": "o clone não sobe o tom na pergunta; o dono, 16/12/2026: \"os nossos vídeos não terão pergunta\"", "troca": "reescrever como afirmação"},
+  {"padrao": "\\d", "motivo": "algarismo na fala pode ser lido errado", "troca": "escrever por extenso na fala e deixar o algarismo só na tela"},
+  {"padrao": "(?i)decis(ão|ões) provisóri", "motivo": "o dono, 22/12/2026: \"Isso pode reduzir a nossa autoridade\"", "troca": "tirar da fala, sem afirmar que a decisão é definitiva"},
+  {"padrao": "(?i)caso (é analisado )?individualmente", "motivo": "o dono, 22/12/2026: \"muito formal\"", "troca": "\"Fala comigo, que a minha equipe vai analisar o teu caso de forma totalmente gratuita, e nós vamos te informar quanto aos seus direitos.\""},
+  {"padrao": "\\b(PC|PM|CBM|TCE|PP) (?:de )?(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\\b", "motivo": "a sigla do estado não é falada (o dono, 10/12/2026)", "troca": "o estado por extenso: \"PC Paraná\", \"PM Maranhão\""}
+ ]
+}
