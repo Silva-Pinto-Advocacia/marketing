@@ -381,12 +381,13 @@ python3 $SK/scripts/narrado/fazer_narrado.py roteiro.json --saida DIR --audio DI
 | `--formatos 9x16,4x5` | 9:16 1080x1920 (Reels, Stories) e 4:5 1080x1350 (feed); 30 fps |
 | `--previa` | só PNGs e a folha de contatos (`<id>_<formato>_folha.png`), sem o render completo |
 | `--audio` | reaproveita a narração: o `resp.json` do ElevenLabs, ou `raw.mp3` com `--alinhamento align.json` |
+| `--aceitar-narracao` | monta mesmo com a conferência reprovada; só depois de **ouvir** e ver que a voz está certa |
 | `--tempos` | instantes da prévia/folha (padrão: 3 por cena) |
 | `--paginas` | Chromiums em paralelo (padrão 3) |
 | `--semente` | fixa o sorteio |
 
 O que ele faz: narração no ElevenLabs (`/v1/text-to-speech/<voz>/with-timestamps`, voz CASIL
-`NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8, estilo 0,
+`NfCMnQZOo8WgX2GhT66A`, `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.4, similaridade 0.75, estilo 0,
 com aquecimento e texto anterior, ver "Voz: versão E" abaixo; a chave é
 injetada pelo proxy de rede no `xi-api-key`, **nunca** escreva a chave em arquivo ou comando) → corta silêncios
 acima de 0,35 s (deixa 0,15 s de cada lado), masteriza a voz e normaliza em -16 LUFS (ver "Voz: masterização") →
@@ -410,12 +411,39 @@ ela já começar quente:
   âncoras e a pausa da palavra-chave ficam no tempo certo. A frase de aquecimento custa ~76 caracteres a mais.
 - **Texto anterior** (`previous_text` do ElevenLabs, não é falado, só dá o tom): "Pessoal, presta atenção, porque
   isso é sério e muita gente está perdendo a vaga sem saber."
-- O resto não muda: `eleven_multilingual_v2`, velocidade 1.1, estabilidade 0.5, similaridade 0.8, estilo 0.
+- Controles: `eleven_multilingual_v2`, velocidade 1.1, estabilidade **0.4**, similaridade **0.75**, estilo 0 (padrão desde
+  22/12/2026; antes 0.5 e 0.8). O dono ouviu seis versões do anúncio da PC Paraná: gostou da expressão da 0.4/0.75, achou
+  0,95 "muito lenta" e fechou em 1.1: "de resto ficou perfeita", "Esse será nosso padrão".
 
 O `resp.json` já sai cortado, então `--audio DIR/audio/resp.json` não corta de novo (e narrações antigas, sem
 aquecimento, continuam valendo como estão). Por roteiro: `"voz": {"aquecimento": "outra frase", "texto_anterior":
 "outro tom"}`, ou `false` em cada um para desligar (`"voz": false` desliga os dois). Confira sempre que a 1ª
 palavra do áudio é a 1ª da fala (o comando loga `aquecimento cortado: X s`).
+
+### Conferência da narração e correções prévias (obrigatória)
+
+O dono, 22/12/2026: "Tem como prevenir esses erros? Eles têm sido frequentes" e "Faça isso. Esse será nosso padrão. E
+coloque no prompt as conferências e correções prévias". Vale para TODO vídeo narrado.
+
+**Antes de narrar (correções prévias no roteiro):**
+1. Rode o comando e leia as linhas `CUIDADO, cena N`: são os trechos que já deram problema (`moldes/cuidados_fala.json`).
+   Corrija a fala antes de gerar. Exemplos: "para Agente" soa "para a gente" (use "para o cargo de Agente"); pergunta vira
+   afirmação; número por extenso na fala, algarismo só na tela; estado por extenso.
+2. Texto que cabe na voz: 145 a 165 palavras por minuto (45 s = 109 a 124 palavras). Passou, corte texto; não acelere a voz.
+3. Fechamento padrão dos anúncios: "Fala comigo, que a minha equipe vai analisar o teu caso de forma totalmente gratuita,
+   e nós vamos te informar quanto aos seus direitos."
+
+**Depois de narrar (automático, `scripts/narrado/conferencia.py`):**
+1. Transcreve o áudio (faster-whisper small) e compara palavra por palavra com o texto. A frase só é reprovada se o erro
+   aparece na transcrição inteira **e** na do trecho sozinho.
+2. Regrava **só a frase reprovada** (até 3 tomadas, com a vizinhança como contexto), emenda na pausa e corrige os tempos.
+3. Confere tudo de novo. `limpa` ou `consertada` segue; `reprovada` ou `nao_conferida` **trava o vídeo** e diz o segundo.
+   O resultado fica em `DIR/audio/conferencia.json`.
+
+**O que ela não pega:** entonação, sotaque, ritmo e palavras de som igual ("para Agente"/"para a gente"). Por isso o dono
+ouve antes de aprovar, e a entrega diz se houve frase consertada. **Erro novo que ele apontar entra em
+`cuidados_fala.json`** no mesmo dia. `"voz": {"conferir": false}` desliga (só para teste). Medido em 22/12/2026 com seis
+narrações: pegou os três erros reais ("minhas requipe", "boa objetiva", "team equipe") e liberou as limpas.
 
 ### Voz: masterização
 
